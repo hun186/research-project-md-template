@@ -1,2 +1,2 @@
 # Copilot entry
-Read ../AGENTS.md, ../START.md and ../SYNC.md explicitly when imports or relative paths are unavailable. Resolve the authorized GD workspace; local files are not authoritative. Do not assume write capability. Follow the shared context, verify actual writeback or report READ_ONLY.
+Explicitly read AGENTS.md, START.md, BRANCH.md and MERGE.md from authorized workspace. Submit isolated bundles/MRs, not Main writes. Default SUBMIT_ONLY; only verified unique merger may use SYNC. Verify actual readback.

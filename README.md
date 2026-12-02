@@ -1,4 +1,4 @@
-# Research Project Markdown Template — v0.1.0
+# Research Project Markdown Template — v0.2.0
 
 跨 AI 代理人的通用研究、知識管理及專案記憶框架。GitHub 保存通用空白模板，Google Drive（GD）保存各實際專案的權威 Markdown 記憶。可用於任何研究標的，不限旅遊、採購、技術、政策或長期學習。
 
@@ -9,7 +9,7 @@
 
 ## 架構
 - [START.md](template/START.md)：自然語言入口與模式選擇。
-- [AGENTS.md](template/AGENTS.md)：唯一中央工作契約；按需讀取、自動同步及衝突防護。
+- [AGENTS.md](template/AGENTS.md)：唯一中央工作契約；按需讀取、分支提交與受控合併。
 - [BOOTSTRAP.md](template/BOOTSTRAP.md)：GD 初始化、接續、升級。
 - [DOMAIN.md](template/DOMAIN.md)：動態領域結構與研究方法。
 - [SYNC.md](template/SYNC.md)：持久化、驗證及失敗恢復。
@@ -23,3 +23,6 @@
 
 ## 來源與版本
 衍生自 [travel-project-md-template](https://github.com/hun186/travel-project-md-template) v0.2.1；保持原旅遊專案獨立，不自動遷移。初版 v0.1.0 / schema 1；框架為操作規範，跨廠商實機驗收另行記錄。
+
+## Memory Branch & Auto-Merge（Level 2）
+[BRANCH.md](template/BRANCH.md) / [MERGE.md](template/MERGE.md) / [SYNC.md](template/SYNC.md)：多代理人並行提交不可變差異，不直接寫 context/。預設 SUBMIT_ONLY；只有確認唯一合併者才條件式合併，否則保留待合併 MR。分支保存與 Main 合併分開回報；不需每輪提醒。純 Markdown 不提供強制排他。[MIGRATION.md](template/MIGRATION.md) 指引舊 GD 升級，需停止舊寫者；GitHub 發版不會自動升級 GD。[SERVICE.md](template/SERVICE.md) 為選配 Level 3 設計，尚未實作。

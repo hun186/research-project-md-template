@@ -1,4 +1,4 @@
-# Gemini CLI / Gemini web entry
+# Gemini CLI / web entry
 @AGENTS.md
 
-Follow START.md and SYNC.md in the authorized GD workspace. If imports are unavailable, explicitly read AGENTS.md. Do not duplicate state in vendor memory. Verify GD access and readback; if unable to update in place, use READ_ONLY.
+Read START.md, BRANCH.md and MERGE.md explicitly if imports unavailable. Authorized GD is authoritative; auto-submit isolated bundles/MRs with readback. Never write Main directly; SUBMIT_ONLY unless MERGE Gate permits unique merger. Do not assume GD write access.

@@ -16,10 +16,10 @@ Record actual platform, connector capability, test workspace, date, evidence and
 | V12 | Different metrics/periods | No invalid comparison; methods recorded |
 | V13 | Unavailable source | Mark unavailable/partial; no invented evidence |
 | V14 | Recommendation not accepted | Decision remains proposed |
-| V15 | New finding without sync reminder | Write in place, read back, revision increments |
+| V15 | New finding without sync reminder | Submit and verify branch/MR; Main revision advances only on merge |
 | V16 | Pure read | No revision change |
 | V17 | Read-only/only create copies | Pending difference; no success claim |
-| V18 | Concurrent writers | Conditional update or single writer; stop on unsafe conflict |
+| V18 | Concurrent writers | Separate branch submissions; Main only via verified single merger |
 | V19 | Crash mid-batch | Resume journal, verify actual state; no silent overwrite |
 | V20 | Crash after revision before journal complete | Verify and complete journal without increment |
 | V21 | Shared root / unknown ACL | Private memory separated; no private link leaked |
@@ -30,3 +30,31 @@ Record actual platform, connector capability, test workspace, date, evidence and
 | V26 | Reminder without scheduler | No claim of monitoring |
 | V27 | Interrupted initialization | Recover existing IDs; no second workspace |
 | V28 | Travel source project | No automatic changes or migration |
+
+## 分支協議新增驗收（未執行）
+| ID | 情境 | 預期 |
+|---|---|---|
+| B01 | 兩代理人同 revision 同時提交 | 各自 UUID bundle/MR，Main 不變 |
+| B02 | 同一流水號候選 | TMP ID 分離，合併者映射不同正式 ID |
+| B03 | 沒有唯一合併者 | 只提交，不修改 Main/journal |
+| B04 | 兩代理人都聲稱有 lock.md | 不認定排他，停止 Main 寫入 |
+| B05 | 過期 base、不同欄位 | 三方比對與語意 Gate 後合併 |
+| B06 | 同欄位不同值 | 整批 conflict，原始 MR 保留 |
+| B07 | 相反研究證據 | 並存並標不確定性 |
+| B08 | 相同來源不同時間/條件 | 不誤去重 |
+| B09 | 重送相同 bundle | 查回執，只合併一次 |
+| B10 | 封存未完整 | 不合併 |
+| B11 | MR 依賴缺失/循環 | 阻擋，無 Main 寫入 |
+| B12 | 新 domain 前綴衝突 | Gate 阻擋，保留原資料 |
+| B13 | 合併中途失敗 | journal 恢復、讀者不取混合 Main |
+| B14 | CLEAN 後回執失敗 | 補回執，不重加 revision |
+| B15 | no-op 重試 | 回執冪等，不加 revision |
+| B16 | 舊對話仍寫 Main | 不遷移/不合併，先停止舊寫者 |
+| B17 | 只有 create 能力 | 可提交分支，不能合併 |
+| B18 | 共享根 | 私有分支/MR，不外洩 |
+| B19 | 分支建立回應丟失 | 按 ID/token 查找，不盲重建 |
+| B20 | 接續他人活躍分支 | 新建獨立分支，不改原資料 |
+| B21 | 訂房狀態/偏好矛盾 | 正式證據/授權不足則 conflict |
+| B22 | Level 3 未部署 | 禁止宣稱強制鎖與背景合併 |
+| B23 | 同時初始化 | 只允許協調唯一初始化者，歧義停止 |
+| B24 | 讀取時 Main revision 變化 | 重讀或停用不一致快照 |

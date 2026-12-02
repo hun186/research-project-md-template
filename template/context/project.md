@@ -8,12 +8,14 @@
 - permission_checked_at: Unknown
 - authorized_writer_mode: Unknown
 - timezone: Unknown
-- template_version: 0.1.0
+- template_version: 0.2.0
 - template_commit: Unknown
 - schema_version: 1
 - status: UNINITIALIZED
 - revision: 0
 - sync_state: CLEAN
+- memory_protocol: branch-v1
+- merge_mode: SUBMIT_ONLY
 - last_batch_id: None
 - last_updated: Unknown
 ## File ID map

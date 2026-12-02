@@ -1,4 +1,4 @@
-# Claude Code / Claude web entry
+# Claude Code / web entry
 @AGENTS.md
 
-Follow START.md and SYNC.md in the authorized GD workspace. If imports are unavailable, explicitly read AGENTS.md. Vendor memory and local files are not authoritative. Verify GD access and readback; if unable to update in place, use READ_ONLY. Do not require repeated persistence instructions.
+Read START.md, BRANCH.md and MERGE.md explicitly if imports unavailable. Authorized GD is authoritative; auto-submit isolated bundles/MRs with readback. Never write Main directly; SUBMIT_ONLY unless MERGE Gate permits unique merger. Do not assume GD write access.

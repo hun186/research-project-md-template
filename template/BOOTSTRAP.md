@@ -7,4 +7,7 @@
 4. 根據本輪標的填 objectives、memory、preferences；依 DOMAIN 選研究方法及最小必要領域結構。不強制固定日期、地點或預算。
 5. 驗證必要檔案、索引、唯一 ID、來源引用與權限、實際讀回；成功才 INITIALIZED、revision=1、sync CLEAN。部分失敗維持 INITIALIZING 並記未完成差異；下輪從已建立 ID 恢復。
 ## RESUME／MIGRATION
-同一 project ID 及工作區；讀 project/memory/schema、未完成同步；保留資料、來源、原 ID 及歷史。只補確認缺少的檔。升級先比對 schema、版本、入口及記錄格式，保存必要舊版本、映射與復原步驟。重大結構變更須確認，不把旅遊專案自動遷移。按 SYNC 完成驗證；不能安全寫入採 READ_ONLY。
+同一 project ID 及工作區；讀 project/memory/schema、未完成同步；保留資料、來源、原 ID 及歷史。只補確認缺少的檔。升級先比對 schema、版本、入口及記錄格式，保存必要舊版本、映射與復原步驟。重大結構變更須確認，不把旅遊專案自動遷移。依 MIGRATION 與唯一寫者 SYNC 完成驗證；不能安全寫入採 READ_ONLY。
+
+## branch-v1 初始化／升級閘門（優先）
+初始化與遷移必須先確認唯一協調寫者，停止舊版 Main 寫者；不能確認就不建立或更新 Main。依 MIGRATION.md 建立私人分支及 MR/回執/衝突目錄、設定 memory_protocol=branch-v1、merge_mode=SUBMIT_ONLY、sync_state=CLEAN；讀回驗證後才 INITIALIZED。保留原有資料 schema、正式 ID、權限；舊 journal 未完成先由受控寫者恢復。日常研究不走初始化路徑，不改 Main，只依 BRANCH 提交。MERGE Gate 是唯一日常 Main 更新入口。

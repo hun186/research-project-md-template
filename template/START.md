@@ -9,9 +9,12 @@
 - NEW：確認沒有既有工作區且具安全讀寫權限，按 BOOTSTRAP 初始化。
 - RESUME：定位既有 project ID、folder ID、schema、revision、狀態，使用已安裝規範；先修復未完成同步，再讀取 AGENTS、project、memory、schema。
 - MIGRATION：只有舊版／異架構需要升級才使用；先做 ID/欄位對照、備份，重大 schema 變更須使用者同意。不得靜默替換已安裝版本。
-- READ_ONLY：可讀不能安全原地寫回、權限未知或衝突無法解決；提供可匯入差異，不宣稱同步。
+- READ_ONLY：可讀但不能安全建立分支或權限未知；提供可匯入差異，不宣稱同步。
 ## 定位與安全
 可接私有 AgentContext 或資料夾根。先查根下既有工作區，再以完整根 ID 搜尋已授權私人 AgentContext--<root-folder-id>；從 project.md 核對實際 root ID。Drive 可重名，不用名稱替代 ID。多個匹配、權限不明或不可排除既有工作區時，停止建立並請提供唯一私有入口。
 共享根含外部讀者或繼承權限不明時，內部記憶放獨立私人目錄；只在私有 project 記錄分享根 ID，不在共享根放私人入口或改權限。無法安全隔離則降級或請提供私人入口。
 ## 啟動後
-回報 mode、project ID、revision、是否可寫。新專案記錄所用模板 commit；既有專案依已安裝版本。按 AGENTS 執行，持久變更按 SYNC 寫回驗證；純讀取不寫。不依對話記憶代替 GD。
+回報 mode、project ID、revision、是否可寫。新專案記錄所用模板 commit；既有專案依已安裝版本。按 AGENTS 執行，持久變更按 BRANCH 提交並讀回；純讀取不寫。不依對話記憶代替 GD。
+
+## 分支協議啟動閘門（優先於舊版直接寫入）
+檢查已安裝 memory_protocol=branch-v1；未安裝時按 MIGRATION 安全升級，不直接寫舊 Main。NEW 與 MIGRATION 均需唯一協調寫者，不能排除並行初始化或舊 session 寫入便停止。RESUME 預設 SUBMIT_ONLY；只要能建立及讀回分支可正常研究，即使不能原地更新 Main。讀前後驗證 Main CLEAN/revision；遇未完成同步按 BRANCH/MERGE 處理，不由一般代理人修復 Main。回報 branch/MR 狀態與 Main revision。
