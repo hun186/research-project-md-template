@@ -1,0 +1,25 @@
+# Research Project Markdown Template — v0.1.0
+
+跨 AI 代理人的通用研究、知識管理及專案記憶框架。GitHub 保存通用空白模板，Google Drive（GD）保存各實際專案的權威 Markdown 記憶。可用於任何研究標的，不限旅遊、採購、技術、政策或長期學習。
+
+## 一句話啟動
+首次：「我想研究〔標的〕，請依 https://github.com/hun186/research-project-md-template 進行研究與記憶持久化。我的 Google Drive 資料夾：〔GD URL〕。」
+接續：「請依 https://github.com/hun186/research-project-md-template 接續研究專案：〔GD URL〕，幫我〔本輪目標〕。」
+同一已定位對話可說「繼續」。陌生代理人須實際讀取 [START.md](template/START.md) 與 [AGENTS.md](template/AGENTS.md)，不要猜測框架內容。
+
+## 架構
+- [START.md](template/START.md)：自然語言入口與模式選擇。
+- [AGENTS.md](template/AGENTS.md)：唯一中央工作契約；按需讀取、自動同步及衝突防護。
+- [BOOTSTRAP.md](template/BOOTSTRAP.md)：GD 初始化、接續、升級。
+- [DOMAIN.md](template/DOMAIN.md)：動態領域結構與研究方法。
+- [SYNC.md](template/SYNC.md)：持久化、驗證及失敗恢復。
+- [VALIDATION.md](template/VALIDATION.md)：手動／代理人驗收計畫。
+- [context/](template/context/)：通用核心與動態 domain/、archive/。
+- CHATGPT.md、CLAUDE.md、GEMINI.md、.github/copilot-instructions.md 為薄入口；Codex 或其他代理人使用 AGENTS.md。無須維護廠商專屬記憶。
+- [examples/](examples/)：虛構情境的領域結構示例。
+
+## 能力與界線
+需具備 GitHub 讀取、GD 定位與讀寫能力；僅可讀則 READ_ONLY，提供可匯入差異，不假稱同步。CLI 若使用本機鏡像，GD 仍是權威來源。Markdown 不會自行執行、取得權限、排程或監控。任何外部交易、發送、分享、改權限均須獨立明確授權。公開 GitHub 只存空白模板及虛構示例；私人研究資料不得回傳 GitHub。既有共享 GD 根不放私密記憶或私人入口。
+
+## 來源與版本
+衍生自 [travel-project-md-template](https://github.com/hun186/travel-project-md-template) v0.2.1；保持原旅遊專案獨立，不自動遷移。初版 v0.1.0 / schema 1；框架為操作規範，跨廠商實機驗收另行記錄。
