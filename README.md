@@ -1,4 +1,4 @@
-# Research Project Markdown Template — v0.2.1
+# Research Project Markdown Template — v0.2.2
 
 跨 AI 代理人的通用研究、知識管理及專案記憶框架。GitHub 保存通用空白模板，Google Drive（GD）保存各實際專案的權威 Markdown 記憶。可用於任何研究標的，不限旅遊、採購、技術、政策或長期學習。
 
@@ -29,3 +29,6 @@
 
 ## Sandbox regression
 Run `node tests/branch_protocol_sandbox.cjs` and `node tests/multifile_protocol_sandbox.cjs`. Results and limitations: [tests/README.md](tests/README.md), [tests/MULTIFILE.md](tests/MULTIFILE.md). Patch 0.2.1: per-file recovery, stable snapshot and bundle-scoped IDs. Existing GD requires controlled migration/reload; do not silently override installed rules.
+
+## Pending MR management (0.2.2)
+[QUEUE.md](template/QUEUE.md) specifies bounded discovery, provisional handoff and complete merge census; [ARCHIVE.md](template/ARCHIVE.md) specifies non-destructive logical archive. Run `node tests/pending_queue_sandbox.cjs`; [sandbox results](tests/QUEUE.md). No background scheduler, no live GD migration by repository update.
