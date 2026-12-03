@@ -1,4 +1,4 @@
-# Research Project Markdown Template — v0.2.16
+# Research Project Markdown Template — v0.2.17
 
 跨 AI 代理人的通用研究、知識管理及專案記憶框架。GitHub 保存通用空白模板，Google Drive（GD）保存各實際專案的權威 Markdown 記憶。可用於任何研究標的，不限旅遊、採購、技術、政策或長期學習。
 
@@ -74,3 +74,6 @@ Locked fresh-input preflight and end-to-end sandbox: `node tests/integration_san
 
 ## Restricted rule upgrade transaction (0.2.16)
 [Rule upgrade](service/RULE_UPGRADE.md), sandbox only. No live GD or activation.
+
+## Template manifest and workspace census (0.2.17)
+[Workspace upgrade prototype](service/WORKSPACE_UPGRADE.md). Offline committed manifest and bounded simulated census; no live GD upgrade.
