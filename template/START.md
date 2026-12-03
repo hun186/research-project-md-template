@@ -7,7 +7,7 @@
 從本輪、已知對話、已授權專案提取標的／範圍、GD folder ID、目標。標的可以是問題、實物、議題、人物、公司、技術、政策或跨領域工作。期限、研究方法、格式、預算可未定；不要假造偏好。缺唯一工作區或研究標的才問必要問題；不重問已知資訊。
 ## 模式
 - NEW：確認沒有既有工作區且具安全讀寫權限，按 BOOTSTRAP 初始化。
-- RESUME：定位既有 project ID、folder ID、schema、revision、狀態，使用已安裝規範；先修復未完成同步，再讀取 AGENTS、project、memory、schema。
+- RESUME：定位既有 project ID、folder ID、schema、revision、狀態，使用已安裝規範；遇未完成同步先停止寫入並交由唯一獲准維護者處理，再讀取 AGENTS、project、memory、schema。
 - MIGRATION：只有舊版／異架構需要升級才使用；先做 ID/欄位對照、備份，重大 schema 變更須使用者同意。不得靜默替換已安裝版本。
 - READ_ONLY：可讀但不能安全建立分支或權限未知；提供可匯入差異，不宣稱同步。
 ## 定位與安全
@@ -20,3 +20,6 @@
 檢查已安裝 memory_protocol=branch-v1；未安裝時按 MIGRATION 安全升級，不直接寫舊 Main。NEW 與 MIGRATION 均需唯一協調寫者，不能排除並行初始化或舊 session 寫入便停止。RESUME 預設 SUBMIT_ONLY；只要能建立及讀回分支可正常研究，即使不能原地更新 Main。讀前後驗證 Main CLEAN/revision；遇未完成同步按 BRANCH/MERGE 處理，不由一般代理人修復 Main。回報 branch/MR 狀態與 Main revision。
 
 選配 Level 3 服務不是 NEW/RESUME 的前提；普通代理人不得因讀到新版 GitHub 就安裝或啟用服務。已啟用服務的工作區僅由 owner 執行維護及 journal 恢復；未確認則保留待合併。
+
+## 已安裝版本與舊對話
+每次 RESUME 及持久化前重讀 project 的 template_commit、template_version、revision、sync_state；與先前讀取的契約不一致即停止寫入、重新載入已安裝規範並重建或重驗分支。未完成升級或回復（包括 CLEAN 但維護 journal 未結束）不得提交或合併；維護者必須在排他窗口結束前確認交易完成。無法核實安裝契約或維護狀態則只讀。這是協作規範，不是對舊客戶端的強制 ACL。
