@@ -7,6 +7,9 @@
 接續：「請依 https://github.com/hun186/research-project-md-template 接續研究專案：〔GD URL〕，幫我〔本輪目標〕。」
 同一已定位對話可說「繼續」。陌生代理人須實際讀取 [START.md](template/START.md) 與 [AGENTS.md](template/AGENTS.md)，不要猜測框架內容。
 
+## 快速操作入口
+[快速使用指南](QUICKSTART.md)：首次建立、接續、成果狀態與受控合併提詞。[隔離實機驗收紀錄](service/ACCEPTANCE_RECORD.md) 為空白範本。
+
 ## 架構
 - [START.md](template/START.md)：自然語言入口與模式選擇。
 - [AGENTS.md](template/AGENTS.md)：唯一中央工作契約；按需讀取、分支提交與受控合併。
