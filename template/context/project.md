@@ -8,7 +8,7 @@
 - permission_checked_at: Unknown
 - authorized_writer_mode: Unknown
 - timezone: Unknown
-- template_version: 0.2.5
+- template_version: 0.2.6
 - template_commit: Unknown
 - schema_version: 1
 - status: UNINITIALIZED
