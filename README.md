@@ -1,4 +1,4 @@
-# Research Project Markdown Template — v0.2.6
+# Research Project Markdown Template — v0.2.7
 
 跨 AI 代理人的通用研究、知識管理及專案記憶框架。GitHub 保存通用空白模板，Google Drive（GD）保存各實際專案的權威 Markdown 記憶。可用於任何研究標的，不限旅遊、採購、技術、政策或長期學習。
 
@@ -44,3 +44,6 @@ Locked fresh-input preflight and end-to-end sandbox: `node tests/integration_san
 
 ## Optional catalog scanner (0.2.6)
 [Read-only GD catalog prototype](service/CATALOG.md), `node tests/catalog_sandbox.cjs`. Default disabled; legacy formats fail closed. No actual GD deployment.
+
+## Optional bounded batch (0.2.7)
+[Batch controller](service/BATCH.md), `node tests/batch_sandbox.cjs`. Read-only preview and individually approved execution; no automatic approval or deployment. Default disabled.
