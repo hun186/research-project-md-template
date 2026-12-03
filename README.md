@@ -1,4 +1,4 @@
-# Research Project Markdown Template — v0.2.9
+# Research Project Markdown Template — v0.2.10
 
 跨 AI 代理人的通用研究、知識管理及專案記憶框架。GitHub 保存通用空白模板，Google Drive（GD）保存各實際專案的權威 Markdown 記憶。可用於任何研究標的，不限旅遊、採購、技術、政策或長期學習。
 
@@ -53,3 +53,6 @@ Locked fresh-input preflight and end-to-end sandbox: `node tests/integration_san
 
 ## Optional conditional evidence append (0.2.9)
 [Policy gate](service/AUTO_MERGE.md), `node tests/auto_merge_sandbox.cjs`. Explicit owner policy and per-MR attestation, no unattended batch or deployment. Default disabled.
+
+## Optional API reviewer adapters (0.2.10)
+[Provider contract](service/PROVIDER.md), `node tests/provider_sandbox.cjs`. Fixed OpenAI/Anthropic/Gemini endpoints and explicit per-packet consent; no live calls, approval or deployment. Default disabled.
