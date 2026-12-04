@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
+const fixture=require('./level2_n01_fixture.cjs');
+const repo=require('node:path').resolve(__dirname,'..');
+const head=execFileSync('git',['-C',repo,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const source=fixture.readTemplate(repo,head); // Actual CI checkout only, not pinned-runtime qualification.
+const build=(entries=source,side='baseline',alias='test1')=>fixture.build(entries,side,alias);
+const a=build(),b=build(),c=build(source,'candidate','test2');
+const checks=[];
+function t(name,fn){fn();checks.push(name)}
+t('deterministic fixture from Git tree',()=>assert.deepEqual(a,b));
+t('source provenance remains unverified against pinned side for injected input',()=>{assert.equal(a.sourceVerifiedByGit,false);assert.equal(a.actualGD,false);assert.equal(a.connectorVerified,false);assert.equal(a.qualifyingRuns,0);assert.equal(a.executionStatus,'BLOCKED')});
+t('isolated side and run identities',()=>{assert.notEqual(a.root,c.root);assert.notEqual(a.workspace,c.workspace);assert.equal(new Set([...a.files,...c.files].map(f=>f.id)).size,a.files.length+c.files.length);assert.notEqual(a.fixtureDigest,c.fixtureDigest)});
+t('rule bytes preserved and overlay hashes verified',()=>{for(const f of a.files){assert.equal(f.sha256,createHash('sha256').update(f.content).digest('hex'));if(!f.overlay)assert.equal(f.sourceSha256,f.sha256)}});
+t('synthetic project map and fixed side commit',()=>{const p=a.files.find(f=>f.path==='context/project.md').content;assert.ok(p.includes(fixture.pinned.baseline));assert.ok(p.includes('- merge_mode: SUBMIT_ONLY'));for(const f of a.files)assert.ok(p.includes('| '+f.path+' | '+f.id+' |'))});
+t('finding and next action separately represented',()=>{const mem=a.files.find(f=>f.path==='context/memory.md').content;assert.ok(mem.includes('BL-001'));assert.ok(mem.includes('second trial is pending'));assert.ok(a.files.find(f=>f.path==='context/evidence.md').content.includes('EVD-001'))});
+t('missing required path, duplicate, changed blob fail closed',()=>{assert.throws(()=>build(source.filter(f=>f.path!=='AGENTS.md')));assert.throws(()=>build([...source,source[0]]));assert.throws(()=>build(source.map((f,i)=>i===0?{...f,content:f.content+'x'}:f)))});
+t('unsafe path, invalid side and alias rejected',()=>{assert.throws(()=>build([...source,{...source[0],path:'../escape'}]));assert.throws(()=>build(source,'other'));assert.throws(()=>build(source,'baseline','../run'))});
+t('moving ref rejected by Git reader',()=>assert.throws(()=>fixture.readTemplate(repo,'HEAD')));
+console.log(JSON.stringify({level2N01Fixture:{passed:checks.length,failed:0,sourceFiles:source.length,overlays:a.files.filter(f=>f.overlay).length,source:'actual CI checkout; injected builder test, not pinned fixture run',qualifyingRuns:0,checks}},null,2));
