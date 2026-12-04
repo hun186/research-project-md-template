@@ -8,7 +8,7 @@ const required=['AGENTS.md','START.md','BOOTSTRAP.md','BRANCH.md','MERGE.md','SY
 const check=(x,msg)=>{if(!x)throw Error(msg)};
 function readTemplate(repo,commit){
  check(/^[a-f0-9]{40}$/.test(commit),'commit must be fixed full SHA');
- const git=(args,encoding)=>execFileSync('git',['-C',repo,'--no-replace-objects',...args],{encoding,maxBuffer:8*1024*1024,timeout:15000,env:{...process.env,GIT_OPTIONAL_LOCKS:'0',GIT_NO_REPLACE_OBJECTS:'1'}});
+ const git=(args,encoding)=>execFileSync('git',['-C',repo,'--no-replace-objects',...args],{encoding,maxBuffer:8*1024*1024,timeout:15000,env:{...process.env,GIT_OPTIONAL_LOCKS:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'}});
  check(git(['rev-parse','--verify',commit+'^{commit}'],'utf8').trim()===commit,'commit not resolved exactly');
  const rows=git(['ls-tree','-r','-z',commit,'--','template/'],'utf8').split('\0').filter(Boolean);
  check(rows.length>0&&rows.length<=128,'template tree size');
