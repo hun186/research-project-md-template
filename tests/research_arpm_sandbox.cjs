@@ -47,7 +47,12 @@ function arpmSandbox(){
   if(!ctx.additionalBenefit&&!requiredIndependent)return {state:"SINGLE_AGENT",dispatch:false,persist:false};
   if(!ctx.journalComplete)return deny("PENDING_JOURNAL");
   const forbidden=new Set([...(ctx.commonDenied??[]),...(ctx.projectDenied??[]),...(ctx.taskDenied??[])]);
-  const eligible=(ctx.resources??[]).filter(r=>alias(r.id)&&!forbidden.has(r.id)&&r.inventory==="DECLARED"&&r.capability==="VERIFIED"&&r.scopeMatch===true&&r.fresh===true&&r.authorization==="ALLOWED"&&r.available==="AVAILABLE"&&r.suitable===true&&r.dataAllowed===true&&r.knownCost===true&&(r.extraCost===false||r.costAuthorized===true)&&(!requiredIndependent||r.independentVerified===true));
+  const restrictions=union(ctx.commonRestrictions??[],ctx.projectRestrictions??[],ctx.taskRestrictions??[]);
+  if(!restrictions.every(x=>perms.includes(x)))return deny("UNKNOWN_RESTRICTION");
+  if(restrictions.includes("NO_EXTERNAL_DISPATCH"))return requiredIndependent?deny("INDEPENDENT_GATE"):{state:"SINGLE_AGENT_LIMITED",dispatch:false,persist:false};
+  const resourceIds=(ctx.resources??[]).map(r=>r.id);
+  if(new Set(resourceIds).size!==resourceIds.length)return deny("AMBIGUOUS_RESOURCE");
+  const eligible=(ctx.resources??[]).filter(r=>alias(r.id)&&!forbidden.has(r.id)&&r.inventory==="DECLARED"&&r.capability==="VERIFIED"&&r.scopeMatch===true&&r.fresh===true&&r.authorization==="ALLOWED"&&r.available==="AVAILABLE"&&r.suitable===true&&r.dataAllowed===true&&r.knownCost===true&&(r.extraCost===false||r.extraCost===true&&r.costAuthorized===true&&!restrictions.includes("NO_EXTRA_COST"))&&(!restrictions.includes("PUBLIC_ONLY")||r.publicDataOnly===true)&&(!restrictions.includes("PRIVATE_LOCAL_ONLY")||r.localPrivateOnly===true)&&(!requiredIndependent||r.independentVerified===true));
   if(!eligible.length)return requiredIndependent?deny("INDEPENDENT_GATE"):{state:"SINGLE_AGENT_LIMITED",dispatch:false,persist:false};
   const ranks=[...(ctx.taskPreference??[]),...(ctx.projectPreference??[]),...(ctx.commonPreference??[])];
   const rank=r=>{const n=ranks.indexOf(r.id);return n<0?Infinity:n};
@@ -60,7 +65,7 @@ function arpmSandbox(){
    if(task[k]===undefined||result[k]!==task[k])return deny("RESULT_BINDING");
   }
   for(const k of ["workspace","project","commit","revision","batch"])if(task[k]!==live[k])return deny("STALE_RESULT");
-  if(result.executed!==true||result.evidenceVerified!==true||result.independentRequired===true&&result.independentVerified!==true)return deny("EVIDENCE");
+  if(typeof task.independentRequired!=="boolean"||result.executed!==true||result.evidenceVerified!==true||task.independentRequired&&result.independentVerified!==true)return deny("EVIDENCE");
   return {state:"REVIEW_PROVISIONAL",dispatch:false,persist:false,mainWriteAuthorized:false};
  }
  const rows=[],assert=v=>{if(!v)throw Error("assertion failed")},t=(name,f)=>{try{f();rows.push({name,status:"PASS"})}catch(e){rows.push({name,status:"FAIL",error:e.message})}};
@@ -69,7 +74,7 @@ function arpmSandbox(){
  const gate={explicit:true,scopeVerified:true,privateStorage:true,sourceVerified:true,installedCompatible:true,shareApproved:true,allRestrictionsRepresented:true};
  const candidate=(id,extra={})=>({id,inventory:"DECLARED",capability:"VERIFIED",scopeMatch:true,fresh:true,authorization:"ALLOWED",available:"AVAILABLE",suitable:true,dataAllowed:true,knownCost:true,extraCost:false,independentVerified:true,...extra});
  const ctx={scopeVerified:true,snapshotStable:true,installedCompatible:true,journalComplete:true,singleAdequate:false,additionalBenefit:true,resources:[candidate("R-A"),candidate("R-B")]};
- const task={taskId:"TASK-1",workspace:"synthetic-w",project:"synthetic-p",commit:"synthetic-c",revision:2,batch:"batch-2",role:"FACT_CHECK",inputDigest:"synthetic-input"};
+ const task={taskId:"TASK-1",workspace:"synthetic-w",project:"synthetic-p",commit:"synthetic-c",revision:2,batch:"batch-2",role:"FACT_CHECK",inputDigest:"synthetic-input",independentRequired:true};
  const live={...task,scopeVerified:true,snapshotStable:true,journalComplete:true},result={...task,executed:true,evidenceVerified:true,independentRequired:true,independentVerified:true};
  t("RAR01 no profile no forced setup",()=>assert(select({...ctx,singleAdequate:true,resources:[]}).state==="SINGLE_AGENT"));
  t("RAR02 declared inventory alone insufficient",()=>assert(select({...ctx,resources:[candidate("R-A",{capability:"UNVERIFIED"})]}).state==="SINGLE_AGENT_LIMITED"));
@@ -93,6 +98,10 @@ function arpmSandbox(){
  t("import can only preserve or narrow target restrictions",()=>{const r=importProfile(p([],["NO_EXTERNAL_DISPATCH"]),p([],["NO_EXTRA_COST"]),gate);assert(r.state==="PROPOSAL_ONLY"&&r.profile.restrictions.length===2)});
  t("duplicate resource IDs fail closed",()=>assert(importProfile(p(),p([res("R-A"),res("R-A")]),gate).state==="BLOCKED"));
  t("unverified result or mismatched task rejected",()=>{assert(resultCheck(task,{...result,taskId:"other"},live).reason==="RESULT_BINDING");assert(resultCheck(task,{...result,executed:false},live).reason==="EVIDENCE")});
+ t("hard resource restrictions cannot be relaxed by preferences or fee grant",()=>{const paid=candidate("R-A",{extraCost:true,costAuthorized:true});assert(select({...ctx,resources:[paid],projectRestrictions:["NO_EXTRA_COST"],taskPreference:["R-A"]}).state==="SINGLE_AGENT_LIMITED");assert(select({...ctx,commonRestrictions:["NO_EXTERNAL_DISPATCH"],requiresIndependent:true}).reason==="INDEPENDENT_GATE");});
+ t("private-local and public-only restrictions require matching data boundaries",()=>{assert(select({...ctx,projectRestrictions:["PRIVATE_LOCAL_ONLY"],resources:[candidate("R-A",{localPrivateOnly:false})]}).state==="SINGLE_AGENT_LIMITED");assert(select({...ctx,projectRestrictions:["PUBLIC_ONLY"],resources:[candidate("R-A",{publicDataOnly:true})]}).state==="CANDIDATE");});
+ t("unknown restriction or duplicate candidate identity blocks",()=>{assert(select({...ctx,taskRestrictions:["UNKNOWN"]}).reason==="UNKNOWN_RESTRICTION");assert(select({...ctx,resources:[candidate("R-A"),candidate("R-A")]}).reason==="AMBIGUOUS_RESOURCE");});
+ t("untrusted result cannot waive task independence requirement",()=>assert(resultCheck(task,{...result,independentRequired:false,independentVerified:false},live).reason==="EVIDENCE"));
  t("verified result remains provisional and cannot write Main",()=>{const r=resultCheck(task,result,live);assert(r.state==="REVIEW_PROVISIONAL"&&!r.mainWriteAuthorized&&!r.persist)});
  return {passed:rows.filter(x=>x.status==="PASS").length,failed:rows.filter(x=>x.status==="FAIL").length,tests:rows};
 }
