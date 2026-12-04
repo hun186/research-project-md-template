@@ -45,16 +45,17 @@ function acceptanceMatrix(){
     requireOK(runs.every(x=>x&&label(x.runAlias)&&sha(x.evidenceDigest)&&x.outcome==="PASS")&&new Set(runs.map(x=>x.runAlias)).size===runs.length,"RUN_EVIDENCE");
     if(["L3","L4","L5"].includes(c.layer))requireOK(runs.every(x=>x.runtime===true&&x.platform===c.platform&&x.independentSession===true),"RUNTIME_REQUIRED");
    }
-   by.set(r.id,r.status);
+   by.set(r.id,{status:r.status,reason:typeof r.reason==="string"?r.reason:null});
   }
   const coverage=layers.map(layer=>{
    const required=matrix.cases.filter(c=>c.layer===layer&&c.required);
    const counts={PASS:0,FAIL:0,UNVERIFIED:0,BLOCKED:0};
-   for(const c of required)counts[by.get(c.id)??"UNVERIFIED"]++;
+   for(const c of required)counts[by.get(c.id)?.status??"UNVERIFIED"]++;
    return {layer,required:required.length,...counts};
   });
+  const optionalResults=matrix.cases.filter(c=>!c.required).map(c=>({id:c.id,layer:c.layer,platform:c.platform,reported:by.has(c.id),status:by.get(c.id)?.status??"UNVERIFIED",reason:by.get(c.id)?.reason??null}));
   const complete=coverage.every(x=>x.PASS===x.required);
-  return {format:"research-acceptance-coverage-v1",matrixDigest:matrix.digest,coverage,status:complete?"EVIDENCE_REVIEW_REQUIRED":"BLOCKED_OR_UNVERIFIED",cutoverAuthorized:false,limitation:"Structural coverage only. Evidence authenticity, inventory completeness, semantics, independent execution, actual GD state and L6 approval must be verified separately."};
+  return {format:"research-acceptance-coverage-v1",matrixDigest:matrix.digest,coverage,optionalResults,status:complete?"EVIDENCE_REVIEW_REQUIRED":"BLOCKED_OR_UNVERIFIED",cutoverAuthorized:false,limitation:"Structural coverage only. Evidence authenticity, inventory completeness, semantics, independent execution, actual GD state and L6 approval must be verified separately."};
  }
  return {build,summarize};
 }
