@@ -102,3 +102,6 @@ require('node:assert/strict').equal(pilotNativePlan.cutoverAuthorized,false);
 require('node:assert/strict').throws(()=>nativePlan.schedule(['N99']));
 require('node:assert/strict').throws(()=>nativePlan.schedule(['N01'],['chatgpt','chatgpt']));
 console.log(JSON.stringify({level2NativePlan:{requiredSessions:180,selectedPilotSessions:6,qualifyingSessions:0,structuralChecks:'PASS',planDigest:fullNativePlan.planDigest}},null,2));
+
+// Offline N01 fixture builder regression only (no pinned session or GD calls).
+require('./level2_n01_fixture_test.cjs');
