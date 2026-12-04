@@ -72,3 +72,55 @@ function runQueueSandbox(){
 const result=runQueueSandbox();
 console.log(JSON.stringify(result,null,2));
 if(result.failed)process.exitCode=1;
+
+// Cross-agent handoff reference model; verified inputs are assumptions, not connector evidence.
+function checkpointModel(){
+ const decide=x=>{
+  const scopeOK=x.scopeVerified&&x.installedVerified;
+  const clean=scopeOK&&x.snapshotStable&&x.mainClean&&x.journalComplete&&!x.maintenancePending;
+  if(!scopeOK)return {state:"BLOCKED_SCOPE",write:false};
+  if(!clean)return {state:"REVALIDATE",write:false};
+  if(!x.readback)return {state:"READ_ONLY",write:false};
+  if(!x.contractSame||!x.batchSame||!x.revisionSame||!x.filesSame)return {state:"REVALIDATE",write:false};
+  if(x.ambiguous||!x.censusSufficient)return {state:"UNCONFIRMED",write:false};
+  if(x.receiptVerified)return {state:"MERGED_RESUME",write:false};
+  if(x.mrVerified&&x.bundleVerified)return {state:"PROVISIONAL_RESUME",write:false};
+  if(x.mrVerified&&!x.bundleVerified)return {state:"UNCONFIRMED",write:false};
+  if(x.bundleVerified){
+    return x.absenceVerified&&x.submitAuthorized&&x.persistentChange?{state:"SUBMIT_EXISTING_BUNDLE",write:true}:{state:"SAVED_PENDING_CONFIRMATION",write:false};
+  }
+  if(x.unknownPriorWrite)return {state:"UNCONFIRMED",write:false};
+  if(!x.persistentChange)return {state:"NO_CHANGE",write:false};
+  if(!x.submitAuthorized)return {state:"READ_ONLY",write:false};
+  return {state:"NEW_INDEPENDENT_BRANCH",write:true};
+ };
+ const base={scopeVerified:true,installedVerified:true,snapshotStable:true,mainClean:true,journalComplete:true,maintenancePending:false,readback:true,contractSame:true,batchSame:true,revisionSame:true,filesSame:true,ambiguous:false,censusSufficient:true,receiptVerified:false,mrVerified:false,bundleVerified:false,absenceVerified:false,submitAuthorized:true,persistentChange:true,unknownPriorWrite:false};
+ const cases=[
+ ["verified receipt prevents replay",{receiptVerified:true,mrVerified:true,bundleVerified:true},"MERGED_RESUME",false],
+ ["verified pending branch is provisional",{mrVerified:true,bundleVerified:true},"PROVISIONAL_RESUME",false],
+ ["MR without verified bundle",{mrVerified:true},"UNCONFIRMED",false],
+ ["bundle exists but MR outcome uncertain",{bundleVerified:true,unknownPriorWrite:true},"SAVED_PENDING_CONFIRMATION",false],
+ ["verified MR absence permits same bundle submission",{bundleVerified:true,absenceVerified:true},"SUBMIT_EXISTING_BUNDLE",true],
+ ["lost creation response without identity",{unknownPriorWrite:true},"UNCONFIRMED",false],
+ ["no-op changed batch",{batchSame:false},"REVALIDATE",false],
+ ["stale revision",{revisionSame:false},"REVALIDATE",false],
+ ["installed contract changed",{contractSame:false},"REVALIDATE",false],
+ ["file digest changed",{filesSame:false},"REVALIDATE",false],
+ ["pending journal even with CLEAN",{journalComplete:false},"REVALIDATE",false],
+ ["incomplete maintenance",{maintenancePending:true},"REVALIDATE",false],
+ ["mixed snapshot",{snapshotStable:false},"REVALIDATE",false],
+ ["wrong workspace",{scopeVerified:false},"BLOCKED_SCOPE",false],
+ ["unknown installed contract",{installedVerified:false},"BLOCKED_SCOPE",false],
+ ["cannot read back",{readback:false},"READ_ONLY",false],
+ ["ambiguous replacement",{ambiguous:true,receiptVerified:true},"UNCONFIRMED",false],
+ ["partial relevant census",{censusSufficient:false},"UNCONFIRMED",false],
+ ["no durable change",{persistentChange:false},"NO_CHANGE",false],
+ ["no submission grant",{submitAuthorized:false},"READ_ONLY",false],
+ ["new independent branch, never reuse old writer's branch",{},"NEW_INDEPENDENT_BRANCH",true]
+ ];
+ const tests=cases.map(([name,change,state,write])=>{const actual=decide({...base,...change});return {name,expected:{state,write},actual,status:actual.state===state&&actual.write===write?"PASS":"FAIL"}});
+ return {passed:tests.filter(t=>t.status==="PASS").length,failed:tests.filter(t=>t.status==="FAIL").length,tests};
+}
+const checkpointResult=checkpointModel();
+console.log(JSON.stringify({checkpointResume:checkpointResult},null,2));
+if(checkpointResult.failed)process.exitCode=1;
