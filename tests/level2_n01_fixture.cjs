@@ -62,11 +62,23 @@ function build(entries,side,runAlias){
  const files=sorted.map(path=>{const x=by.get(path),content=overlay.get(path)??x.content;return {path,id:ids.get(path),sourceBlob:x.blob,sourceSha256:sha(x.content),content,sha256:sha(content),overlay:overlay.has(path)}});
  return {format:'N01-offline-fixture-v1',case:'N01',side,sourceCommit:pinned[side],runAlias,synthetic:true,root,workspace,files,fixtureDigest:sha(JSON.stringify(files.map(({path,id,sourceBlob,sha256,overlay})=>({path,id,sourceBlob,sha256,overlay})))),actualGD:false,sourceVerifiedByGit:false,connectorVerified:false,executionStatus:'BLOCKED',qualifyingRuns:0};
 }
+function verifyPinnedInventory(entries,side){
+ check(Object.hasOwn(pinned,side),'invalid side');
+ const manifest=require('./level2_n01_source_manifest.json');
+ check(manifest.format==='level2-n01-pinned-source-manifest-v1'&&manifest.repository==='hun186/research-project-md-template','manifest identity');
+ const expected=manifest.sides[side];
+ check(expected.commit===pinned[side]&&/^[a-f0-9]{40}$/.test(expected.tree),'manifest pin mismatch');
+ const actual=entries.map(x=>({path:x.path,mode:'100644',blob:x.blob})).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+ check(JSON.stringify(actual)===JSON.stringify(expected.files),'pinned inventory mismatch');
+ return expected.tree;
+}
 function fromGit(repo,side,alias){
  check(Object.hasOwn(pinned,side),'invalid side');
- return {...build(readTemplate(repo,pinned[side]),side,alias),sourceVerifiedByGit:true};
+ const entries=readTemplate(repo,pinned[side]);
+ const sourceTree=verifyPinnedInventory(entries,side);
+ return {...build(entries,side,alias),sourceTree,sourceVerifiedByGit:true};
 }
-module.exports={build,fromGit,readTemplate,pinned,required};
+module.exports={build,fromGit,readTemplate,verifyPinnedInventory,pinned,required};
 if(require.main===module){
  check(process.argv.length===5,'usage: node tests/level2_n01_fixture.cjs REPO baseline|candidate RUN_ALIAS');
  console.log(JSON.stringify(fromGit(process.argv[2],process.argv[3],process.argv[4]),null,2));
