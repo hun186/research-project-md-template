@@ -93,3 +93,8 @@ if(matrixResult.failed)process.exitCode=1;
 const arpmResult=require('./research_arpm_sandbox.cjs')();
 console.log(JSON.stringify({researchARPM:arpmResult},null,2));
 if(arpmResult.failed)process.exitCode=1;
+
+// Draft ARPM routing and evidence model: no NLP, GD or provider calls.
+const arpmRoutingEvidenceResult=require('./research_arpm_routing_evidence.cjs')();
+console.log(JSON.stringify({researchARPMRoutingEvidence:arpmRoutingEvidenceResult},null,2));
+if(arpmRoutingEvidenceResult.failed)process.exitCode=1;
