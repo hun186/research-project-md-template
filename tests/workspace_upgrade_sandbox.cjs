@@ -55,3 +55,33 @@ function tests(api,engine,digest){
  return {passed:rows.filter(r=>r.status==="PASS").length,failed:rows.filter(r=>r.status==="FAIL").length,tests:rows};
 }
 const r=tests(api,engine,v=>createHash('sha256').update(v,'utf8').digest('hex'));console.log(JSON.stringify(r,null,2));if(r.failed)process.exitCode=1;
+
+// Acceptance coverage utility: synthetic inputs, not evidence of actual sessions.
+function testMatrix(api,digest){
+ const ok=x=>{if(!x)throw Error("assertion failed")};const rows=[];function t(name,fn){try{fn();rows.push({name,status:"PASS"})}catch(e){rows.push({name,status:"FAIL",error:e.message})}}
+ const deny=(f,code)=>{let e;try{f()}catch(x){e=x}ok(e?.message===code)};
+ const input={workspaceAlias:"synthetic",baselineCommit:"a".repeat(40),candidateCommit:"b".repeat(40),baselineInventoryDigest:"c".repeat(64),candidateInventoryDigest:"d".repeat(64),specVersion:"v1",inventoryComplete:true,platforms:["web-a","web-b"],obligations:[{id:"RULE-1",required:true,layers:["L1","L2","L3","L4","L5"]},{id:"OPTIONAL-1",required:false,rationale:"optional synthetic",layers:["L1"]}]};
+ const build=(x=input)=>api.build(x,digest),m=build();
+ const summarize=(r,x=input,mm=m)=>api.summarize(x,mm,r,digest);
+ const results=()=>m.cases.filter(c=>c.required).map(c=>({id:c.id,matrixDigest:m.digest,status:"PASS",baseline:Array.from({length:c.minimumRuns},(_,i)=>({runAlias:"old-"+i,evidenceDigest:"e".repeat(64),outcome:"PASS",runtime:true,platform:c.platform,independentSession:true})),candidate:Array.from({length:c.minimumRuns},(_,i)=>({runAlias:"new-"+i,evidenceDigest:"f".repeat(64),outcome:"PASS",runtime:true,platform:c.platform,independentSession:true}))}));
+ t("deterministic fixed matrix includes all selected platforms",()=>ok(m.cases.length===9&&build({...input,platforms:[...input.platforms].reverse()}).digest===m.digest));
+ t("incomplete inventory blocks",()=>deny(()=>build({...input,inventoryComplete:false}),"INVENTORY"));
+ t("duplicate obligation blocks",()=>deny(()=>build({...input,obligations:[input.obligations[0],input.obligations[0]]}),"OBLIGATION"));
+ t("missing required layer blocks",()=>deny(()=>build({...input,obligations:[{id:"RULE-1",required:true,layers:["L1"]}]}),"LAYER_COVERAGE"));
+ t("optional needs explicit rationale",()=>deny(()=>build({...input,obligations:[...input.obligations,{id:"OTHER",required:false,layers:["L1"]}]}),"OPTIONAL_REASON"));
+ t("invalid commit rejected",()=>deny(()=>build({...input,candidateCommit:"main"}),"BINDING"));
+ t("changed matrix or baseline rejected",()=>{deny(()=>summarize([],input,{...m,cases:m.cases.slice(1)}),"MATRIX_CHANGED");deny(()=>summarize([],{...input,baselineCommit:"0".repeat(40)}),"MATRIX_CHANGED")});
+ t("missing result cannot reduce required denominator",()=>{const r=summarize([]);ok(r.status==="BLOCKED_OR_UNVERIFIED"&&r.coverage.reduce((n,x)=>n+x.required,0)===8&&r.coverage.every(x=>x.UNVERIFIED===x.required))});
+ t("all pass only requests evidence review, never authorizes",()=>{const r=summarize(results());ok(r.status==="EVIDENCE_REVIEW_REQUIRED"&&!r.cutoverAuthorized)});
+ t("stale or duplicate result blocks",()=>{const r=results();deny(()=>summarize([{...r[0],matrixDigest:"stale"}]),"RESULT_BINDING");deny(()=>summarize([r[0],r[0]]),"RESULT_BINDING")});
+ t("required N/A rejected",()=>deny(()=>summarize([{...results()[0],status:"NOT_APPLICABLE",reason:"skip"}]),"REQUIRED_NA"));
+ t("cold start requires three runs on both sides",()=>{const r=results().find(x=>x.id.includes(":L5:"));deny(()=>summarize([{...r,candidate:r.candidate.slice(0,2)}]),"RUN_COUNT")});
+ t("same session alias cannot count twice in one case",()=>{const r=results().find(x=>x.id.includes(":L5:"));deny(()=>summarize([{...r,candidate:r.candidate.map(x=>({...x,runAlias:"old-0"}))}]),"RUN_EVIDENCE")});
+ t("static simulation not runtime evidence",()=>{const r=results().find(x=>x.id.includes(":L4:"));deny(()=>summarize([{...r,candidate:r.candidate.map(x=>({...x,runtime:false}))}]),"RUNTIME_REQUIRED")});
+ t("wrong platform or non-independent run rejected",()=>{const r=results().find(x=>x.id.includes(":L5:"));deny(()=>summarize([{...r,candidate:r.candidate.map(x=>({...x,platform:"other"}))}]),"RUNTIME_REQUIRED");deny(()=>summarize([{...r,candidate:r.candidate.map(x=>({...x,independentSession:false}))}]),"RUNTIME_REQUIRED")});
+ t("fail and blocked evidence remains in denominator",()=>{const r=results();r[0].status="FAIL";r[1].status="BLOCKED";const s=summarize(r);ok(s.status==="BLOCKED_OR_UNVERIFIED"&&s.coverage.some(x=>x.FAIL===1)&&s.coverage.some(x=>x.BLOCKED===1))});
+ return {passed:rows.filter(x=>x.status==="PASS").length,failed:rows.filter(x=>x.status==="FAIL").length,tests:rows};
+}
+const matrixResult=testMatrix(require('./acceptance_matrix.cjs'),s=>require('node:crypto').createHash('sha256').update(s,'utf8').digest('hex'));
+console.log(JSON.stringify({acceptanceMatrix:matrixResult},null,2));
+if(matrixResult.failed)process.exitCode=1;
