@@ -84,23 +84,27 @@ if(result.failed)process.exitCode=1;
 // Level 2 history reference model; no live Drive or authorization claim.
 function journalHistoryModel(digest) {
  const assert=(x,m)=>{if(!x)throw Error(m)}, tests=[];
- const test=(name,f)=>{try{f();tests.push({name,status:"PASS"})}catch(e){tests.push({name,status:"FAIL",error:String(e)})}};
+ const test=(name,f)=>{store.clear();try{f();tests.push({name,status:"PASS"})}catch(e){tests.push({name,status:"FAIL",error:String(e)})}};
  const P="synthetic-project", W="synthetic-workspace";
  const make=(n,prior=null,state="COMPLETED")=>({project:P,workspace:W,batch:"batch-"+n,result:n,state,receipt:"receipt-"+n,prior,plan:{before:"old",after:"new"}});
  const store=new Map(), receipts=new Map();
- const save=(obj,id)=>{assert(!store.has(id),"duplicate history ID");const raw=JSON.stringify(obj);store.set(id,{raw,parent:"history"});return {id,sha:digest(raw),batch:obj.batch,result:obj.result,receipt:obj.receipt,receiptSha:receipts.get(obj.receipt)}};
+ const save=(obj,id)=>{assert(!store.has(id),"duplicate history ID");const raw=JSON.stringify(obj);store.set(id,{raw,parent:"history",kind:"completed-journal-history-v1",project:obj.project,workspace:obj.workspace,batch:obj.batch});return {id,sha:digest(raw),batch:obj.batch,result:obj.result,receipt:obj.receipt,receiptSha:receipts.get(obj.receipt)}};
  const verifiedReceipt=(j)=>receipts.has(j.receipt);
+ const matching=j=>[...store.entries()].filter(([,f])=>f.project===j.project&&f.workspace===j.workspace&&f.batch===j.batch);
+ const reference=(j,id,raw)=>({id,sha:digest(raw),batch:j.batch,result:j.result,receipt:j.receipt,receiptSha:receipts.get(j.receipt)});
  function verify(ref,seen=new Set()){
    assert(ref&&typeof ref.id==="string"&&!seen.has(ref.id),"missing or cyclic history");seen.add(ref.id);
-   const f=store.get(ref.id);assert(f&&f.parent==="history"&&digest(f.raw)===ref.sha,"history mismatch");
+   const f=store.get(ref.id);assert(f&&f.parent==="history"&&f.kind==="completed-journal-history-v1"&&f.project===P&&f.workspace===W&&f.batch===ref.batch&&digest(f.raw)===ref.sha,"history mismatch");
+   const matches=matching(f);assert(matches.length===1&&matches[0][0]===ref.id,"nonunique batch archive");
    const j=JSON.parse(f.raw);assert(j.project===P&&j.workspace===W&&j.state==="COMPLETED"&&j.batch===ref.batch&&j.result===ref.result&&j.receipt===ref.receipt&&verifiedReceipt(j)&&receipts.get(j.receipt)===ref.receiptSha,"identity, completion or receipt mismatch");
    if(j.prior){assert(j.prior.result<=j.result,"revision order");verify(j.prior,seen)}
    return j;
  }
- function prepare(active,id,next,complete=true,exclusive=true,clean=true){
-   assert(complete&&exclusive&&clean&&active.state==="COMPLETED"&&verifiedReceipt(active),"not eligible");
+ function prepare(active,id,next,complete=true,exclusive=true,clean=true,creationOutcomeResolved=true){
+   assert(complete&&exclusive&&clean&&active.project===P&&active.workspace===W&&active.state==="COMPLETED"&&verifiedReceipt(active),"not eligible");
    if(active.prior)verify(active.prior);
-   let ref;if(store.has(id)){const f=store.get(id);assert(f.raw===JSON.stringify(active)&&f.parent==="history","ambiguous archive");ref={id,sha:digest(f.raw),batch:active.batch,result:active.result,receipt:active.receipt,receiptSha:receipts.get(active.receipt)}}else ref=save(active,id);
+   const matches=matching(active);assert(matches.length<=1,"nonunique batch archive");
+   let ref;if(matches.length===1){const [found,f]=matches[0];assert(!store.has(id)||id===found,"archive ID collision");assert(f.raw===JSON.stringify(active)&&f.parent==="history"&&f.kind==="completed-journal-history-v1","ambiguous archive");ref=reference(active,found,f.raw)}else{assert(!store.has(id)&&creationOutcomeResolved,"unresolved creation or ID collision");ref=save(active,id)}
    verify(ref);return {...next,prior:ref};
  }
  for(let i=1;i<=105;i++)receipts.set("receipt-"+i,digest("receipt-"+i));
@@ -113,6 +117,10 @@ function journalHistoryModel(digest) {
  test("archive creation followed by interruption is idempotent",()=>{const active=make(1);const candidate=prepare(active,"retry",make(2));const count=store.size;const again=prepare(active,"retry",make(2));assert(JSON.stringify(candidate)===JSON.stringify(again)&&store.size===count&&active.batch==="batch-1","replay or mutation")});
  test("different bytes at expected archive ID block",()=>{save(make(1),"collision");let stopped=false;try{prepare(make(2),"collision",make(3))}catch{stopped=true}assert(stopped,"overwrote archive")});
  test("cycle or reused archive identity stops",()=>{const ref=save(make(1),"cycle");let stopped=false;try{verify(ref,new Set([ref.id]))}catch{stopped=true}assert(stopped,"accepted reused identity")});
+ test("lost create response with unknown original ID reuses unique discovered batch archive",()=>{const active=make(1);const first=prepare(active,"generated-id-1",make(2));const recovered=prepare(active,"new-attempt-id",make(2),true,true,true,false);assert(first.prior.id===recovered.prior.id&&store.size===1,"duplicate archive after unknown response")});
+ test("duplicate batch archive under different IDs blocks even with identical bytes",()=>{const active=make(1);save(active,"duplicate-a");save(active,"duplicate-b");let stopped=false;try{prepare(active,"retry-new",make(2))}catch{stopped=true}assert(stopped&&store.size===2,"accepted nonunique archive")});
+ test("same batch archive with different bytes cannot be silently replaced",()=>{save({...make(1),plan:{before:"different",after:"new"}},"other-content");let stopped=false;try{prepare(make(1),"fresh-id",make(2))}catch{stopped=true}assert(stopped&&store.size===1,"overwrote or duplicated archive")});
+ test("unresolved create with no discovered archive cannot be retried blindly",()=>{let stopped=false;try{prepare(make(1),"new-id",make(2),true,true,true,false)}catch{stopped=true}assert(stopped&&store.size===0,"retried uncertain creation")});
  test("legacy original bytes survive without recursive copy",()=>{const legacy={...make(1),legacyHistory:"x".repeat(100000)};const next=prepare(legacy,"legacy",make(2));assert(JSON.stringify(next).length<600&&verify(next.prior).legacyHistory.length===100000,"history loss or recursion")});
  return {passed:tests.filter(x=>x.status==="PASS").length,failed:tests.filter(x=>x.status==="FAIL").length,tests};
 }
