@@ -88,3 +88,8 @@ function testMatrix(api,digest){
 const matrixResult=testMatrix(require('./acceptance_matrix.cjs'),s=>require('node:crypto').createHash('sha256').update(s,'utf8').digest('hex'));
 console.log(JSON.stringify({acceptanceMatrix:matrixResult},null,2));
 if(matrixResult.failed)process.exitCode=1;
+
+// Draft ARPM design reference model, no runtime calls.
+const arpmResult=require('./research_arpm_sandbox.cjs')();
+console.log(JSON.stringify({researchARPM:arpmResult},null,2));
+if(arpmResult.failed)process.exitCode=1;
