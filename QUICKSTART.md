@@ -33,3 +33,6 @@
 
 ## 是否需要升級？
 不需要跟隨每次 GitHub 更新。既有 GD 保持安裝版本，升級及回復、ACL、外傳及交易另需實際授權。Level 3 選配原型預設停用。參閱 [DELIVERY](DELIVERY.md)、[驗收手冊](service/ACCEPTANCE.md)、[START](template/START.md)、[BRANCH](template/BRANCH.md)、[MERGE](template/MERGE.md)。
+
+## 用自然語言維護研究記憶框架
+候選新版正式採用後，可在已定位的研究工作區說「更新 AI 框架」或「升級記憶框架」；代理人先確認已安裝版本與適用變更，無適用更新則零寫入。只想查看時說「檢查 AI 框架有沒有新版」，始終唯讀。普通「繼續研究」不觸發維護；切換 ChatGPT、Claude 或 Gemini 亦不需升級。舊版協議遷移、初始化與現行框架選擇性更新是不同流程。先準備隔離候選與驗收報告；正式 GD 切換需適用驗收及獨立明確核准，GitHub 發版或維護指令不會直接更新 Main。現有安裝若尚無此路由，依原已安裝契約處理。
