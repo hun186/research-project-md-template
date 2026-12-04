@@ -80,3 +80,42 @@ function runMultiFileSandbox(){
 const result=runMultiFileSandbox();
 console.log(JSON.stringify(result,null,2));
 if(result.failed)process.exitCode=1;
+
+// Level 2 history reference model; no live Drive or authorization claim.
+function journalHistoryModel(digest) {
+ const assert=(x,m)=>{if(!x)throw Error(m)}, tests=[];
+ const test=(name,f)=>{try{f();tests.push({name,status:"PASS"})}catch(e){tests.push({name,status:"FAIL",error:String(e)})}};
+ const P="synthetic-project", W="synthetic-workspace";
+ const make=(n,prior=null,state="COMPLETED")=>({project:P,workspace:W,batch:"batch-"+n,result:n,state,receipt:"receipt-"+n,prior,plan:{before:"old",after:"new"}});
+ const store=new Map(), receipts=new Map();
+ const save=(obj,id)=>{assert(!store.has(id),"duplicate history ID");const raw=JSON.stringify(obj);store.set(id,{raw,parent:"history"});return {id,sha:digest(raw),batch:obj.batch,result:obj.result,receipt:obj.receipt,receiptSha:receipts.get(obj.receipt)}};
+ const verifiedReceipt=(j)=>receipts.has(j.receipt);
+ function verify(ref,seen=new Set()){
+   assert(ref&&typeof ref.id==="string"&&!seen.has(ref.id),"missing or cyclic history");seen.add(ref.id);
+   const f=store.get(ref.id);assert(f&&f.parent==="history"&&digest(f.raw)===ref.sha,"history mismatch");
+   const j=JSON.parse(f.raw);assert(j.project===P&&j.workspace===W&&j.state==="COMPLETED"&&j.batch===ref.batch&&j.result===ref.result&&j.receipt===ref.receipt&&verifiedReceipt(j)&&receipts.get(j.receipt)===ref.receiptSha,"identity, completion or receipt mismatch");
+   if(j.prior){assert(j.prior.result<=j.result,"revision order");verify(j.prior,seen)}
+   return j;
+ }
+ function prepare(active,id,next,complete=true,exclusive=true,clean=true){
+   assert(complete&&exclusive&&clean&&active.state==="COMPLETED"&&verifiedReceipt(active),"not eligible");
+   if(active.prior)verify(active.prior);
+   let ref;if(store.has(id)){const f=store.get(id);assert(f.raw===JSON.stringify(active)&&f.parent==="history","ambiguous archive");ref={id,sha:digest(f.raw),batch:active.batch,result:active.result,receipt:active.receipt,receiptSha:receipts.get(active.receipt)}}else ref=save(active,id);
+   verify(ref);return {...next,prior:ref};
+ }
+ for(let i=1;i<=105;i++)receipts.set("receipt-"+i,digest("receipt-"+i));
+ test("100 successive history references keep active size bounded",()=>{let j=make(1);for(let n=2;n<=101;n++){j=prepare(j,"archive-"+(n-1),make(n));assert(JSON.stringify(j).length<600,"recursive growth")}assert(store.size===100,"history count");verify(j.prior)});
+ test("missing history stops",()=>{const ref={id:"missing",sha:"x"};let stopped=false;try{verify(ref)}catch{stopped=true}assert(stopped,"accepted missing")});
+ test("tampered history stops",()=>{const ref=save(make(1),"tamper");store.get(ref.id).raw+=" ";let stopped=false;try{verify(ref)}catch{stopped=true}assert(stopped,"accepted changed bytes")});
+ test("wrong scope stops even with matching hash",()=>{const ref=save({...make(1),workspace:"foreign"},"foreign");let stopped=false;try{verify(ref)}catch{stopped=true}assert(stopped,"accepted foreign")});
+ test("missing receipt stops",()=>{const ref=save({...make(1),receipt:"not-found"},"missing-receipt");let stopped=false;try{verify(ref)}catch{stopped=true}assert(stopped,"accepted missing receipt")});
+ test("pending and partial scans cannot rotate journal",()=>{for(const args of [[make(1,null,"PENDING"),"pending",make(2)],[make(1),"partial",make(2),false],[make(1),"grant",make(2),true,false],[make(1),"dirty",make(2),true,true,false]]){let stopped=false;try{prepare(...args)}catch{stopped=true}assert(stopped&&!store.has(args[1]),"rotated unsafe journal")}});
+ test("archive creation followed by interruption is idempotent",()=>{const active=make(1);const candidate=prepare(active,"retry",make(2));const count=store.size;const again=prepare(active,"retry",make(2));assert(JSON.stringify(candidate)===JSON.stringify(again)&&store.size===count&&active.batch==="batch-1","replay or mutation")});
+ test("different bytes at expected archive ID block",()=>{save(make(1),"collision");let stopped=false;try{prepare(make(2),"collision",make(3))}catch{stopped=true}assert(stopped,"overwrote archive")});
+ test("cycle or reused archive identity stops",()=>{const ref=save(make(1),"cycle");let stopped=false;try{verify(ref,new Set([ref.id]))}catch{stopped=true}assert(stopped,"accepted reused identity")});
+ test("legacy original bytes survive without recursive copy",()=>{const legacy={...make(1),legacyHistory:"x".repeat(100000)};const next=prepare(legacy,"legacy",make(2));assert(JSON.stringify(next).length<600&&verify(next.prior).legacyHistory.length===100000,"history loss or recursion")});
+ return {passed:tests.filter(x=>x.status==="PASS").length,failed:tests.filter(x=>x.status==="FAIL").length,tests};
+}
+const historyResult=journalHistoryModel(s=>require('node:crypto').createHash('sha256').update(s,'utf8').digest('hex'));
+console.log(JSON.stringify({journalHistory:historyResult},null,2));
+if(historyResult.failed)process.exitCode=1;
