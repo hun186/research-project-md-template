@@ -82,3 +82,51 @@ function runSandbox(){
 const result=runSandbox();
 console.log(JSON.stringify(result,null,2));
 if(result.failed)process.exitCode=1;
+
+// Maintenance intent/state reference model; not natural-language or live GD verification.
+function maintenanceRoutingModel(){
+ const route=x=>{
+   if(x.readOnly||x.quoted||x.negated)return "CHECK_ONLY";
+   if(!x.maintenance)return "RESUME";
+   if(!x.bound||!x.verified||!x.sourceMerged)return "BLOCKED";
+   if(x.pending)return x.compatible&&x.authorized?"RESUME_CANDIDATE":"BLOCKED";
+   if(x.state==="adopted"){
+     if(x.migrationOnly)return "ALREADY_ADOPTED";
+     if(!x.applicable)return "NO_UPDATE_REQUIRED";
+     return "UPDATE_PREVIEW";
+   }
+   if(x.state==="legacy")return x.explicitMigration?"MIGRATION_PREVIEW":"CHECK_ONLY";
+   if(x.state==="absent")return x.explicitInit?"INIT_CANDIDATE":"CHECK_ONLY";
+   return "BLOCKED";
+ };
+ const base={maintenance:true,bound:true,verified:true,sourceMerged:true,state:"adopted",applicable:true};
+ const cases=[
+ ["check-only even with updates",{readOnly:true},"CHECK_ONLY"],
+ ["quoted command",{quoted:true},"CHECK_ONLY"],
+ ["negated maintenance",{negated:true},"CHECK_ONLY"],
+ ["ordinary resume",{maintenance:false},"RESUME"],
+ ["adopted generic maintenance",{},"UPDATE_PREVIEW"],
+ ["no applicable change",{applicable:false},"NO_UPDATE_REQUIRED"],
+ ["migration-only adopted",{migrationOnly:true},"ALREADY_ADOPTED"],
+ ["legacy ambiguous",{state:"legacy"},"CHECK_ONLY"],
+ ["legacy explicit migration",{state:"legacy",explicitMigration:true},"MIGRATION_PREVIEW"],
+ ["no installation, ambiguous",{state:"absent"},"CHECK_ONLY"],
+ ["explicit initialization",{state:"absent",explicitInit:true},"INIT_CANDIDATE"],
+ ["unbound workspace",{bound:false},"BLOCKED"],
+ ["unverified state",{verified:false},"BLOCKED"],
+ ["unmerged source",{sourceMerged:false},"BLOCKED"],
+ ["pending candidate compatible",{pending:true,compatible:true,authorized:true},"RESUME_CANDIDATE"],
+ ["pending candidate expired grant",{pending:true,compatible:true,authorized:false},"BLOCKED"],
+ ["pending candidate conflicting request",{pending:true,compatible:false,authorized:true},"BLOCKED"]
+ ];
+ const tests=cases.map(([name,input,expected])=>{const actual=route({...base,...input});return {name,expected,actual,status:actual===expected?"PASS":"FAIL"}});
+ const maySwitch=x=>x.exclusive&&x.scopeBound&&x.baselineFresh&&x.approval&&x.compatible&&x.layers.length===5&&x.layers.every(s=>s==="PASS");
+ const approved={exclusive:true,scopeBound:true,baselineFresh:true,approval:true,compatible:true,layers:Array(5).fill("PASS")};
+ for(const [name,change,expected] of [["all gates",{},true],["cold start unverified",{layers:["PASS","PASS","PASS","PASS","UNVERIFIED"]},false],["missing approval",{approval:false},false],["stale baseline",{baselineFresh:false},false],["no exclusivity",{exclusive:false},false],["unknown compatibility",{compatible:false},false],["missing test denominator",{layers:["PASS"]},false]]){
+   const actual=!!maySwitch({...approved,...change});tests.push({name,expected,actual,status:actual===expected?"PASS":"FAIL"});
+ }
+ return {passed:tests.filter(t=>t.status==="PASS").length,failed:tests.filter(t=>t.status==="FAIL").length,tests};
+}
+const maintenanceResult=maintenanceRoutingModel();
+console.log(JSON.stringify({maintenanceRouting:maintenanceResult},null,2));
+if(maintenanceResult.failed)process.exitCode=1;
