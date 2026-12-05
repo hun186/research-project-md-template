@@ -28,7 +28,7 @@
 衍生自 [travel-project-md-template](https://github.com/hun186/travel-project-md-template) v0.2.1；保持原旅遊專案獨立，不自動遷移。初版 v0.1.0 / schema 1；框架為操作規範，跨廠商實機驗收另行記錄。
 
 ## Memory Branch & Auto-Merge（Level 2）
-[BRANCH.md](template/BRANCH.md) / [MERGE.md](template/MERGE.md) / [SYNC.md](template/SYNC.md)：多代理人並行提交不可變差異，不直接寫 context/。預設 SUBMIT_ONLY；只有確認唯一合併者才條件式合併，否則保留待合併 MR。分支保存與 Main 合併分開回報；不需每輪提醒。純 Markdown 不提供強制排他。[MIGRATION.md](template/MIGRATION.md) 指引舊 GD 升級，需停止舊寫者；GitHub 發版不會自動升級 GD。[SERVICE.md](template/SERVICE.md) 為選配 Level 3 原型，尚未部署。
+[BRANCH.md](template/BRANCH.md) / [MERGE.md](template/MERGE.md) / [SYNC.md](template/SYNC.md)：多代理人並行提交不可變差異，不直接寫 context/。預設 SUBMIT_ONLY；只有確認唯一合併者才條件式合併，否則保留待合併 MR。分支保存與 Main 合併分開回報；不需每輪提醒。純 Markdown 不提供強制排他。[MIGRATION.md](template/MIGRATION.md) 指引既有 GD 安裝遷移與選擇性更新，需停止舊寫者；GitHub 發版不會自動更新 GD。自然語意入口為安裝、更新、檢查、回復，詳見 [QUICKSTART](QUICKSTART.md)；舊口令仍相容。[SERVICE.md](template/SERVICE.md) 為選配 Level 3 原型，尚未部署。
 
 ## Sandbox regression
 Run `node tests/branch_protocol_sandbox.cjs` and `node tests/multifile_protocol_sandbox.cjs`. Results and limitations: [tests/README.md](tests/README.md), [tests/MULTIFILE.md](tests/MULTIFILE.md). Patch 0.2.1: per-file recovery, stable snapshot and bundle-scoped IDs. Existing GD requires controlled migration/reload; do not silently override installed rules.

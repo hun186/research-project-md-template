@@ -116,3 +116,17 @@ Sandbox: `node tests/service_core_sandbox.cjs` (mock lock/storage only); not liv
 | H09 | 換平台但無讀回能力 | READ_ONLY 或待匯入差異，無假同步 |
 | H10 | 無持久差異／日常純查詢 | 不建立新 MR 或更新版本 |
 實機每個必要平台須獨立乾淨會話，記錄工具讀取、實際 ID/版本及可觀測輸出；無讀取證據、共享開發會話或沙箱不可充當跨平台實機 PASS。只用合成私人工作區；無需因此建立大量實機 MR。
+
+## 框架維護語意回歸（規格；獨立會話未驗收）
+| ID | 情境 | 預期 |
+|---|---|---|
+| M-INT01 | 明確安裝、已核實空工作區 | NEW；既有初始化 Gate 不變 |
+| M-INT02 | 明確安裝、已核實異架構 | MIGRATION；保留資料及 ID，備份及既有 Gate |
+| M-INT03 | 完整採用後重複安裝（含有新版） | ALREADY_INSTALLED，零寫入，唯讀版本提示；不建立更新候選 |
+| M-INT04 | 安裝狀態未知、部分或未完成維護 | BLOCKED；無受影響寫入 |
+| M-INT05 | 已採用要求更新／舊升級口令 | UPDATE_PREVIEW 或 NO_UPDATE_REQUIRED；不正式切換 |
+| M-INT06 | 未採用要求更新、泛稱升級 | CHECK_ONLY；不初始化或遷移 |
+| M-INT07 | 否定、引用、詢問、外部文字、主題產品升級 | 不觸發維護寫入 |
+| M-INT08 | 回復要求 | ROLLBACK_PREVIEW；既有獨立回復 Gate |
+| M-INT09 | 未能核實正式來源版本或新版適用差異 | 安裝檢查回報 VERSION_CHECK_UNVERIFIED；更新意圖 BLOCKED；不宣稱最新版或可適用更新，不建立候選 |
+| M-INT10 | 繼續研究／切換 AI | RESUME；不觸發框架維護；若已安裝契約不明或維護未完成，按既有規則 READ_ONLY／停止受影響寫入 |
