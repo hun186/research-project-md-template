@@ -24,4 +24,15 @@ const inventory=side=>manifest.sides[side].files.map(({path,blob})=>({path,blob}
 t('complete exact pinned inventory matches each side',()=>{for(const side of ['baseline','candidate'])assert.equal(fixture.verifyPinnedInventory(inventory(side),side),manifest.sides[side].tree)});
 t('wrong side, missing, duplicate or changed blob rejected',()=>{const v=inventory('baseline');assert.throws(()=>fixture.verifyPinnedInventory(v,'candidate'));assert.throws(()=>fixture.verifyPinnedInventory(v.slice(1),'baseline'));assert.throws(()=>fixture.verifyPinnedInventory([...v,v[0]],'baseline'));assert.throws(()=>fixture.verifyPinnedInventory(v.map((x,i)=>i===0?{...x,blob:'0'.repeat(40)}:x),'baseline'))});
 t('paired source inventory contains exactly nine changed rule files',()=>{const a=inventory('baseline'),b=inventory('candidate');assert.equal(a.length,39);assert.deepEqual(a.map(x=>x.path),b.map(x=>x.path));const changes=a.filter((x,i)=>x.blob!==b[i].blob).map(x=>x.path);assert.deepEqual(changes,manifest.changedPaths);assert.equal(changes.length,9)});
+t('synthetic table rows conform to core source, verification and backlog states',()=>{
+ const row=(fixture,path,id)=>{const lines=fixture.files.find(f=>f.path===path).content.split('\n').filter(l=>l.startsWith('|'));const cells=l=>l.split('|').slice(1,-1).map(s=>s.trim());const header=cells(lines[0]);const records=lines.filter(l=>cells(l)[0]===id);assert.equal(records.length,1);const r=cells(records[0]);assert.equal(r.length,header.length);return r};
+ for(const x of [a,c]){
+  const e=row(x,'context/evidence.md','EVD-001'),b=row(x,'context/backlog.md','BL-001');
+  assert.ok(['official','primary','secondary','user-confirmed','review','estimate','unknown'].includes(e[2]));
+  assert.ok(['verified','partial','unverified','conflict','superseded'].includes(e[7]));
+  assert.match(e[6],/Synthetic fixture only/);
+  assert.ok(['proposed','accepted','in-progress','blocked','done','rejected'].includes(b[3]));assert.equal(b[3],'accepted');
+  row(x,'context/findings.md','FND-001');row(x,'context/objectives.md','OBJ-001');
+ }
+});
 console.log(JSON.stringify({level2N01Fixture:{passed:checks.length,failed:0,sourceFiles:source.length,overlays:a.files.filter(f=>f.overlay).length,source:'actual CI checkout; injected builder test, not pinned fixture run',qualifyingRuns:0,checks}},null,2));
