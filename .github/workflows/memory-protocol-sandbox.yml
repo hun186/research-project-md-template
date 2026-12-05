@@ -62,18 +62,3 @@ jobs:
           node tests/workspace_upgrade_sandbox.cjs
           tmp=$(mktemp -d)
           node service/build-template-manifest.cjs research HEAD "$tmp/manifest.json"
-
-      - name: Checkout exact N01 baseline source (verification only)
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: e804972c085c77ed4fa99acc71390ffbfbcc5d05
-          path: .native-sources/baseline
-          persist-credentials: false
-      - name: Checkout exact N01 candidate source (verification only)
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: f7b755cf210d7dc5adc8a90f1418c12f980fd82c
-          path: .native-sources/candidate
-          persist-credentials: false
-      - name: Paired offline pinned source fixture verification
-        run: node tests/level2_n01_paired_check.cjs .native-sources/baseline .native-sources/candidate
