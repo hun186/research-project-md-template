@@ -105,3 +105,6 @@ console.log(JSON.stringify({level2NativePlan:{requiredSessions:180,selectedPilot
 
 // Offline N01 fixture builder regression only (no pinned session or GD calls).
 require('./level2_n01_fixture_test.cjs');
+
+// Structured maintenance intent contract and static documentation checks only.
+require('./maintenance_intent_contract.cjs');
