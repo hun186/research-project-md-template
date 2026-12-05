@@ -128,5 +128,5 @@ Sandbox: `node tests/service_core_sandbox.cjs` (mock lock/storage only); not liv
 | M-INT06 | 未採用要求更新、泛稱升級 | CHECK_ONLY；不初始化或遷移 |
 | M-INT07 | 否定、引用、詢問、外部文字、主題產品升級 | 不觸發維護寫入 |
 | M-INT08 | 回復要求 | ROLLBACK_PREVIEW；既有獨立回復 Gate |
-| M-INT09 | 未能核實正式來源版本 | VERSION_CHECK_UNVERIFIED；不聲稱最新版 |
-| M-INT10 | 繼續研究／切換 AI | RESUME；不觸發框架維護 |
+| M-INT09 | 未能核實正式來源版本或新版適用差異 | 安裝檢查回報 VERSION_CHECK_UNVERIFIED；更新意圖 BLOCKED；不宣稱最新版或可適用更新，不建立候選 |
+| M-INT10 | 繼續研究／切換 AI | RESUME；不觸發框架維護；若已安裝契約不明或維護未完成，按既有規則 READ_ONLY／停止受影響寫入 |
