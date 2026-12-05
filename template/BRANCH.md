@@ -22,3 +22,16 @@
 
 ## 選配 service 結構化提交
 只有已明確啟用且驗證的 service catalog 工作區才使用 GitHub service/CATALOG.md 的結構化 Markdown header+JSON bundle/MR 及封存 SHA-256；先寫 bundle、讀回再提交 MR，不更新已封存原件。其他工作區維持原格式，禁止擅自重寫歷史。
+
+## 可驗證的跨代理人接續 Checkpoint
+延續既有 Main／sealed bundle／MR 權威分工，不新增共同可寫 checkpoint 檔、不將 checkpoint 當鎖或授權。已提交的不可變 bundle/MR 可在既有摘要及交接段落附下列最小資訊（舊格式缺欄位仍依實際來源查證，不自動遷移）：
+- project/workspace ID、installed template commit/version、memory protocol、schema version；已觀測 Main revision、last_batch_id、sync_state 及必要讀取檔案 ID／版本或內容摘要。
+- 本輪目標／objective/backlog ID、實際已完成及未完成事項、必要 evidence/findings/decision IDs、下一個可執行動作；外部來源時效、尚待核實的假設及風險。摘要不替代原證據或正式決策。
+- branch/bundle/MR ID（已取得者）、依賴及替代關係、未確認的保存或提交結果；MR 尚未建立時明示，禁止猜測 ID。完整 readback 後才宣稱已提交；純讀取無持久價值差異時不新增 bundle。
+每次接續（含換平台、對話重開或中斷）先依 START/AGENTS 重讀權威工作區、已安裝規範、project/memory/schema，核對 journal 是否完成及前後快照；再按 QUEUE 查回相關已封存 bundle/MR 及有效回執、衝突與替代關係。不依舊對話的摘要、模型自述、同名檔、快照 revision 或舊授權直接操作。No-op 仍可能更改 batch；同 revision 不代表同快照。
+- 已核實合併：以當前 Main 與正式 ID 映射接續，不重放原 bundle 或重做已完成工項。若後續有替代或衝突歧義，分開保留歷史事實與當前阻擋，不推定所有歷史仍有效。
+- 已封存未合併：按需讀取 provisional overlay 並標示依賴、來源及未合併；不將 TMP ID 當正式 ID，不覆寫別人分支。若已替代，查回可核實後繼；多分叉、未知或不穩定清單停止相關合併或接管，不選較新者取勝。
+- 未提交、結果未知：依原 ID／唯一 request token 核對已存在原件、封存及讀回；已存在 MR 不再建；只能確認 bundle 而未確認 MR 則標示保存／待提交。只有可靠證據證明無 MR、且有提交權限，才用同 bundle 建立信封；不能判定時維持待確認，不盲重試。
+- Main/契約變動、未完成 journal、檔案摘要或 scope 不符：不沿用 checkpoint 授權或先前驗收；重新定位、取得穩定快照、重新載入並核對現有變更與證據。未完成 journal 或不明維護仍依 START 停止寫入；未核實舊寫者已停止則不得編輯其分支。
+- 無法讀取必要來源、無安全讀回能力或平台工具差異：明示 BLOCKED/READ_ONLY 或待匯入差異；不假稱跨平台同步或冷啟動通過。不自動觸發外部模型、升級、Main 合併或排程。
+交接依原有持久變更提交規則保存；不可為純查詢或只因換平台製造無意義 MR。只有有效唯一合併者可把需長期保留的摘要整合至 Main memory/backlog，按 ARCHIVE 保留原件。未持久化草稿與已提交成果必須分開回報。
