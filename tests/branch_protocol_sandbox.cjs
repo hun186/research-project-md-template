@@ -83,6 +83,69 @@ const result=runSandbox();
 console.log(JSON.stringify(result,null,2));
 if(result.failed)process.exitCode=1;
 
+// Reference model of scoped, verified inputs and byte budgets; not real retrieval or token measurement.
+function compactionModel(){
+ function plan(input){
+  const rows=input.records,by=new Map();
+  if(!Array.isArray(rows)||!Number.isSafeInteger(input.budget)||input.budget<0)return {state:"BLOCKED",reason:"INPUT"};
+  for(const r of rows){
+   if(!r||typeof r.id!=="string"||by.has(r.id)||!Number.isSafeInteger(r.bytes)||r.bytes<0||!Array.isArray(r.refs))return {state:"BLOCKED",reason:"IDENTITY"};
+   by.set(r.id,r);
+  }
+  if(!input.stable||!input.journalComplete||!input.scopeVerified)return {state:"BLOCKED",reason:"SNAPSHOT"};
+  const chosen=new Set(),required=new Set([...(input.required??[]),...rows.filter(r=>r.mandatory||r.protected).map(r=>r.id)]);
+  function closure(seeds){
+   const result=new Set(),todo=[...seeds];
+   for(let i=0;i<todo.length;i++){
+    const id=todo[i];if(result.has(id))continue;
+    const r=by.get(id);
+    if(!r||!r.verified||!r.readable||!r.inScope)return null;
+    result.add(id);todo.push(...r.refs);
+   }
+   return result;
+  }
+  const core=closure(required);
+  if(!core)return {state:"BLOCKED",reason:"REQUIRED_REFERENCE"};
+  const bytes=set=>[...set].reduce((sum,id)=>sum+by.get(id).bytes,0);
+  const sorted=set=>[...set].sort();
+  if(bytes(core)>input.budget)return {state:"EXPAND_OR_NARROW",required:sorted(core),bytes:bytes(core),canPropose:false};
+  for(const id of core)chosen.add(id);
+  const skipped=[];
+  for(const id of input.optional??[]){
+   if(chosen.has(id))continue;
+   const next=closure([id]);if(!next){skipped.push(id);continue}
+   const union=new Set([...chosen,...next]);
+   if(bytes(union)>input.budget){skipped.push(id);continue}
+   for(const v of next)chosen.add(v);
+  }
+  const omitted=rows.filter(r=>!chosen.has(r.id));
+  const canPropose=input.compactionRequested===true&&input.referenceCensusComplete===true&&omitted.every(r=>r.verified&&r.readable&&r.inScope&&r.originalPreserved&&r.locatorVerified);
+  return {state:"READ_PLAN",required:sorted(core),selected:sorted(chosen),bytes:bytes(chosen),skipped,canPropose,mainWriteAuthorized:false};
+ }
+ const rows=[],ok=(x)=>{if(!x)throw Error("assertion")},test=(name,f)=>{try{f();rows.push({name,status:"PASS"})}catch(e){rows.push({name,status:"FAIL",error:e.message})}};
+ const rec=(id,extra={})=>({id,bytes:10,refs:[],verified:true,readable:true,inScope:true,originalPreserved:true,locatorVerified:true,...extra});
+ const base={records:[rec("rules",{mandatory:true}),rec("finding",{refs:["evidence","counter"]}),rec("evidence"),rec("counter"),rec("risk",{protected:true}),rec("old")],required:["finding"],optional:["old"],budget:50,stable:true,journalComplete:true,scopeVerified:true,referenceCensusComplete:true,compactionRequested:true};
+ const run=x=>plan({...base,...x});
+ test("mandatory reference closure preserves counterevidence and open risk",()=>{const r=run({});ok(r.state==="READ_PLAN"&&r.selected.length===5&&r.selected.includes("counter")&&r.selected.includes("risk")&&!r.selected.includes("old"))});
+ test("budget cannot remove required evidence",()=>{const r=run({budget:40});ok(r.state==="EXPAND_OR_NARROW"&&r.required.length===5&&!r.canPropose)});
+ test("missing required reference blocks",()=>ok(run({records:base.records.filter(r=>r.id!=="counter")}).reason==="REQUIRED_REFERENCE"));
+ test("unverified required reference blocks",()=>ok(run({records:base.records.map(r=>r.id==="evidence"?{...r,verified:false}:r)}).reason==="REQUIRED_REFERENCE"));
+ test("wrong scope or unreadable required source blocks",()=>{for(const change of [{inScope:false},{readable:false}])ok(run({records:base.records.map(r=>r.id==="counter"?{...r,...change}:r)}).reason==="REQUIRED_REFERENCE")});
+ test("cyclic valid references terminate and are retained",()=>{const r=run({records:base.records.map(r=>r.id==="evidence"?{...r,refs:["finding"]}:r)});ok(r.state==="READ_PLAN"&&r.required.length===5)});
+ test("optional reference closure is admitted only as a whole",()=>{const r=run({budget:60,records:[...base.records.map(r=>r.id==="old"?{...r,refs:["more"]}:r),rec("more")]});ok(r.selected.length===5&&r.skipped.includes("old"))});
+ test("optional unreadable history does not become verified",()=>{const r=run({budget:100,records:base.records.map(r=>r.id==="old"?{...r,readable:false}:r)});ok(r.state==="READ_PLAN"&&!r.selected.includes("old")&&!r.canPropose)});
+ test("partial reference census forbids compaction proposal",()=>ok(!run({referenceCensusComplete:false}).canPropose));
+ test("unverified original locator or preservation blocks proposal",()=>{for(const change of [{locatorVerified:false},{originalPreserved:false}])ok(!run({records:base.records.map(r=>r.id==="old"?{...r,...change}:r)}).canPropose)});
+ test("unstable or pending journal blocks planning",()=>{ok(run({stable:false}).reason==="SNAPSHOT");ok(run({journalComplete:false}).reason==="SNAPSHOT")});
+ test("duplicate ID blocks rather than choosing newest",()=>ok(run({records:[...base.records,rec("old")]}).reason==="IDENTITY"));
+ test("pure reading never proposes persistent compaction",()=>ok(!run({compactionRequested:false}).canPropose));
+ test("eligible proposal is not Main write authorization",()=>{const r=run({});ok(r.canPropose&&!r.mainWriteAuthorized)});
+ return {passed:rows.filter(x=>x.status==="PASS").length,failed:rows.filter(x=>x.status==="FAIL").length,tests:rows};
+}
+const compactionResult=compactionModel();
+console.log(JSON.stringify({compactionEvidence:compactionResult},null,2));
+if(compactionResult.failed)process.exitCode=1;
+
 // Maintenance intent/state reference model; not natural-language or live GD verification.
 function maintenanceRoutingModel(){
  const route=x=>{
