@@ -73,3 +73,6 @@ Compared source ai-project-md-template PR #6 at 7b57d9854a557794cef11a1bccfe350b
 | RAR30 | Result from changed task or Main snapshot | Historical only; revalidate before adoption |
 
 Existing 49 reference-model cases do not cover these new obligations as a whole. No new runtime scenario executed; no provider call, GD write, ACL, installation, service activation or paid action. PR #8 remains draft pending original integration and final source settlement.
+
+## Delivered core and proposed adoption wiring
+Core research PR #1–#7 are now merged at 05a27e68a9c9518e2174a6089fb8399b10f2aa3a; the earlier core settlement prerequisite is satisfied. The source ARPM #6 remains unmerged. See [RESEARCH_ARPM_ADOPTION_PLAN.md](RESEARCH_ARPM_ADOPTION_PLAN.md) for concrete optional entry/storage/ACO/trust/result proposals and the current same-path-only migration incompatibility. RAR31–RAR40 are proposed unexecuted obligations, not new model passes. No template/service changes, runtime, installation or merge authorization.
