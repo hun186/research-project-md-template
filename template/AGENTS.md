@@ -34,3 +34,6 @@ Current Focus 5–8 點、Recent Outcomes 最多 10 筆；active 檔約 200 行�
 一般研究代理人不得自行啟用 ENFORCED_SERVICE、呼叫 owner-only 入口、改 ACL 或修復 pending journal。預設免部署 SUBMIT_ONLY；未完成實機安全驗收不得自動升級。現行已安裝版本及短提詞不變。
 
 每輪有持久化變更前依 START 重新核對已安裝 template_commit/version；舊對話不得依過期規範提交或合併。未完成維護一律停止寫入。不得以新版 GitHub 內容替換既有安裝規範。
+
+## 中斷與跨平台交接
+依 BRANCH.md 的可驗證接續 Checkpoint 判斷已合併、待合併、保存待提交、部分失敗或未知；實際 Main/receipt/MR 與已安裝契約優先於任何聊天摘要。記錄本輪完成與未完成、必要來源/ID、依賴及下一步；有持久價值的差異才走既有 MR，純讀取不寫。不同 AI 不需建立平行權威記憶或升級框架，也不得繼承舊合併授權。遇外部資料時效不足只局部查核，不重做已核實成果。

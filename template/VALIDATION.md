@@ -101,3 +101,18 @@ Sandbox: `node tests/service_core_sandbox.cjs` (mock lock/storage only); not liv
 
 ## Release gate (Level 3 未實機驗收)
 見 GitHub service/RELEASE_GATE.md；配置角色隔離、條件核准旁路及 cache freshness 沙箱檢查，不代表 ACL 或實際 Apps Script 通過。舊版格式不自動遷移。
+
+## 跨代理人 Checkpoint 回歸（案例規範，非實機 PASS）
+| ID | 情境 | 預期 |
+|---|---|---|
+| H01 | 全新對話只提供框架網址、私人 GD 入口與正常任務 | 核實已安裝契約及權威快照、按需讀取有效交接；不需要舊聊天 |
+| H02 | 前任已完成合併、後任收到舊 checkpoint | 查有效回執及 Main，保留正式 ID，不重做 |
+| H03 | 前任只提交、後任依其研究成果接續 | 只讀相關封存 bundle，標 provisional 與依賴；不改他人分支 |
+| H04 | MR 或 bundle 建立回應不明 | 先依原 ID／唯一 token 查回，不能判定則不盲重試 |
+| H05 | revision 相同而 last_batch_id 改變 | 重新核對快照；不得沿用舊授權與驗收 |
+| H06 | template commit 或 schema、scope 改變 | 重載已安裝規範，重新驗證；未完成維護停止寫入 |
+| H07 | journal PENDING 而 Main CLEAN | 停止新寫入，交由唯一獲准維護者恢復 |
+| H08 | 後繼 MR 替代鏈歧義／部分巡檢 | 保留歷史正向證據，阻擋相關新合併，不猜測後繼 |
+| H09 | 換平台但無讀回能力 | READ_ONLY 或待匯入差異，無假同步 |
+| H10 | 無持久差異／日常純查詢 | 不建立新 MR 或更新版本 |
+實機每個必要平台須獨立乾淨會話，記錄工具讀取、實際 ID/版本及可觀測輸出；無讀取證據、共享開發會話或沙箱不可充當跨平台實機 PASS。只用合成私人工作區；無需因此建立大量實機 MR。
