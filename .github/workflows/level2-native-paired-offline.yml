@@ -1,0 +1,38 @@
+name: Historical N01 paired offline verification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/level2-native-paired-offline.yml'
+      - 'tests/level2_n01_*'
+      - 'tests/level2_native_plan*'
+      - 'tests/LEVEL2_NATIVE_ACCEPTANCE.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout verifier
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify Node runtime
+        run: |
+          node --version
+          node -e 'if (Number(process.versions.node.split(".")[0]) < 18) process.exit(1)'
+      - name: Checkout exact historical N01 baseline
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: e804972c085c77ed4fa99acc71390ffbfbcc5d05
+          path: .native-sources/baseline
+          persist-credentials: false
+      - name: Checkout exact historical N01 candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: f7b755cf210d7dc5adc8a90f1418c12f980fd82c
+          path: .native-sources/candidate
+          persist-credentials: false
+      - name: Paired offline pinned source fixture verification
+        run: node tests/level2_n01_paired_check.cjs .native-sources/baseline .native-sources/candidate

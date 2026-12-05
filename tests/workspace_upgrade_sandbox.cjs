@@ -88,3 +88,20 @@ function testMatrix(api,digest){
 const matrixResult=testMatrix(require('./acceptance_matrix.cjs'),s=>require('node:crypto').createHash('sha256').update(s,'utf8').digest('hex'));
 console.log(JSON.stringify({acceptanceMatrix:matrixResult},null,2));
 if(matrixResult.failed)process.exitCode=1;
+
+// Frozen native acceptance plan verification only; no native calls.
+const nativePlan=require('./level2_native_plan.cjs');
+const fullNativePlan=nativePlan.schedule();
+const pilotNativePlan=nativePlan.schedule(['N01'],['chatgpt']);
+require('node:assert/strict').equal(fullNativePlan.runs.length,180);
+require('node:assert/strict').equal(new Set(fullNativePlan.runs.map(r=>r.id)).size,180);
+require('node:assert/strict').equal(pilotNativePlan.selectedSessions,6);
+require('node:assert/strict').equal(pilotNativePlan.requiredSessions,180);
+require('node:assert/strict').equal(pilotNativePlan.qualifyingSessions,0);
+require('node:assert/strict').equal(pilotNativePlan.cutoverAuthorized,false);
+require('node:assert/strict').throws(()=>nativePlan.schedule(['N99']));
+require('node:assert/strict').throws(()=>nativePlan.schedule(['N01'],['chatgpt','chatgpt']));
+console.log(JSON.stringify({level2NativePlan:{requiredSessions:180,selectedPilotSessions:6,qualifyingSessions:0,structuralChecks:'PASS',planDigest:fullNativePlan.planDigest}},null,2));
+
+// Offline N01 fixture builder regression only (no pinned session or GD calls).
+require('./level2_n01_fixture_test.cjs');

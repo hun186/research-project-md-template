@@ -1,0 +1,419 @@
+{
+  "format": "level2-n01-pinned-source-manifest-v1",
+  "repository": "hun186/research-project-md-template",
+  "sides": {
+    "baseline": {
+      "commit": "e804972c085c77ed4fa99acc71390ffbfbcc5d05",
+      "tree": "4b3654c0c176804eb148c2ddbc38df3a350a080e",
+      "files": [
+        {
+          "path": ".github/copilot-instructions.md",
+          "mode": "100644",
+          "blob": "c4ddfaf47b0c5f137fecde2b06940815b65b735b"
+        },
+        {
+          "path": "AGENTS.md",
+          "mode": "100644",
+          "blob": "c36c73f3c1e09bef7f3e06e78ee0979f46c1d904"
+        },
+        {
+          "path": "ARCHIVE.md",
+          "mode": "100644",
+          "blob": "0fac056ee0c65d1021f9966a62ff3b43003686e9"
+        },
+        {
+          "path": "BOOTSTRAP.md",
+          "mode": "100644",
+          "blob": "4690a99b9872c09c472829449ea9ef4d4e4b84ba"
+        },
+        {
+          "path": "BRANCH.md",
+          "mode": "100644",
+          "blob": "ca2cc6c3fbd01cf9d02c968827ba2d15cd87cff2"
+        },
+        {
+          "path": "CHATGPT.md",
+          "mode": "100644",
+          "blob": "88cf7d3da435baf54023a27bfcc8c98959504939"
+        },
+        {
+          "path": "CLAUDE.md",
+          "mode": "100644",
+          "blob": "e6619fe680df8273d747e409d3f4b62ebf492556"
+        },
+        {
+          "path": "DOMAIN.md",
+          "mode": "100644",
+          "blob": "b43423f0b961f6284fa80799227d0d5537028750"
+        },
+        {
+          "path": "GEMINI.md",
+          "mode": "100644",
+          "blob": "c67b785076010d19ab3273e136fab0997aec57e6"
+        },
+        {
+          "path": "MERGE.md",
+          "mode": "100644",
+          "blob": "1139469c6d3e4728406d241e62c6dbf171ca4d29"
+        },
+        {
+          "path": "MIGRATION.md",
+          "mode": "100644",
+          "blob": "980939f73ccd0b22f0b82624167f75889944a1a6"
+        },
+        {
+          "path": "QUEUE.md",
+          "mode": "100644",
+          "blob": "e42075052dca337801e49ef3c3d7a0891c613659"
+        },
+        {
+          "path": "SERVICE.md",
+          "mode": "100644",
+          "blob": "605289c63c1397a2b24d72ba02638c43a04e4c38"
+        },
+        {
+          "path": "START.md",
+          "mode": "100644",
+          "blob": "bfce320fdf366e7047e11b95f0d302fd6c8bba8b"
+        },
+        {
+          "path": "SYNC.md",
+          "mode": "100644",
+          "blob": "01a5eaa153b842ffc6f9b85d772d659630778f88"
+        },
+        {
+          "path": "VALIDATION.md",
+          "mode": "100644",
+          "blob": "622420819d861f764a9aa2d60deaae163bbc6a46"
+        },
+        {
+          "path": "branches/README.md",
+          "mode": "100644",
+          "blob": "2db24b92c6abd0726f065fbe011fd8dca4c3e0d1"
+        },
+        {
+          "path": "branches/templates/bundle.md",
+          "mode": "100644",
+          "blob": "933412e24ea310434615121d1b3df9fb7f8623dd"
+        },
+        {
+          "path": "conflicts/README.md",
+          "mode": "100644",
+          "blob": "a7caa3c956443e30cae117fc84be3a266cc93f31"
+        },
+        {
+          "path": "context/archive/README.md",
+          "mode": "100644",
+          "blob": "9d00b5e27a416d9712dbffc0d950ec31049567cb"
+        },
+        {
+          "path": "context/artifacts.md",
+          "mode": "100644",
+          "blob": "dd1a53878b708cc1a122184660aaca9a9c78aebd"
+        },
+        {
+          "path": "context/backlog.md",
+          "mode": "100644",
+          "blob": "8a80bf5a6e409a7516cb3f17f094b96d04b553aa"
+        },
+        {
+          "path": "context/decisions.md",
+          "mode": "100644",
+          "blob": "b09a8813da86180ef06faee7d553747f35c49507"
+        },
+        {
+          "path": "context/domain/README.md",
+          "mode": "100644",
+          "blob": "224bb75b483c3441dfefbb4606f7ffa39b79ccf6"
+        },
+        {
+          "path": "context/evidence.md",
+          "mode": "100644",
+          "blob": "20f21d0254f2c18f2d4c5f1a7fd910294536945b"
+        },
+        {
+          "path": "context/findings.md",
+          "mode": "100644",
+          "blob": "0ec019e2158d629fb3e764dcdcac89e3f8b2287f"
+        },
+        {
+          "path": "context/hypotheses.md",
+          "mode": "100644",
+          "blob": "d4da3016c7c6721b0466b96fa1ce72610f706156"
+        },
+        {
+          "path": "context/memory.md",
+          "mode": "100644",
+          "blob": "83d5dafd7063ce973fea338d5677fc217582aba6"
+        },
+        {
+          "path": "context/objectives.md",
+          "mode": "100644",
+          "blob": "79296c87b6f3f124f57189661e057af782e6c014"
+        },
+        {
+          "path": "context/preferences.md",
+          "mode": "100644",
+          "blob": "45548fc98dbdc1f7f0a8d3435e33f4e3472bc749"
+        },
+        {
+          "path": "context/project.md",
+          "mode": "100644",
+          "blob": "b70b7886895356b2747d96a7d36c654fa1fa94ab"
+        },
+        {
+          "path": "context/risks.md",
+          "mode": "100644",
+          "blob": "76df67232f49620640923852ec7052067331cdb7"
+        },
+        {
+          "path": "context/schema.md",
+          "mode": "100644",
+          "blob": "39821c5f244c88a21a20474537d3d321214c43a6"
+        },
+        {
+          "path": "context/sync-journal.md",
+          "mode": "100644",
+          "blob": "90d2172a2e71eb07a8be279c52f8d4d955ca1f27"
+        },
+        {
+          "path": "context/templates/record-formats.md",
+          "mode": "100644",
+          "blob": "a7327b6bfabc2cd5971d0adc234e95c3495d0dfa"
+        },
+        {
+          "path": "merge-history/README.md",
+          "mode": "100644",
+          "blob": "0f2036adb0874f2cb0cdec351d2224f575800caa"
+        },
+        {
+          "path": "merge-history/templates/receipt.md",
+          "mode": "100644",
+          "blob": "9da1964f0a2afb1246774e3cb65dac4bf5789294"
+        },
+        {
+          "path": "merge-requests/README.md",
+          "mode": "100644",
+          "blob": "deb7ac6870d4c632b900abffac5023ceb4ef6e59"
+        },
+        {
+          "path": "merge-requests/templates/request.md",
+          "mode": "100644",
+          "blob": "02df4042b48de496a4fa5bbc8e5b3d1132e5906d"
+        }
+      ]
+    },
+    "candidate": {
+      "commit": "f7b755cf210d7dc5adc8a90f1418c12f980fd82c",
+      "tree": "0aad664687c9448a8ca76f0b76bf2050cc0a5400",
+      "files": [
+        {
+          "path": ".github/copilot-instructions.md",
+          "mode": "100644",
+          "blob": "c4ddfaf47b0c5f137fecde2b06940815b65b735b"
+        },
+        {
+          "path": "AGENTS.md",
+          "mode": "100644",
+          "blob": "bed4bd93af78d64d81026651f141494f54bd93a1"
+        },
+        {
+          "path": "ARCHIVE.md",
+          "mode": "100644",
+          "blob": "ed841f929d0f3635a6a0ea838c58234af384838c"
+        },
+        {
+          "path": "BOOTSTRAP.md",
+          "mode": "100644",
+          "blob": "4690a99b9872c09c472829449ea9ef4d4e4b84ba"
+        },
+        {
+          "path": "BRANCH.md",
+          "mode": "100644",
+          "blob": "f2d1c39cace08c671d7e479af7d16ba4b8940fbe"
+        },
+        {
+          "path": "CHATGPT.md",
+          "mode": "100644",
+          "blob": "88cf7d3da435baf54023a27bfcc8c98959504939"
+        },
+        {
+          "path": "CLAUDE.md",
+          "mode": "100644",
+          "blob": "e6619fe680df8273d747e409d3f4b62ebf492556"
+        },
+        {
+          "path": "DOMAIN.md",
+          "mode": "100644",
+          "blob": "b43423f0b961f6284fa80799227d0d5537028750"
+        },
+        {
+          "path": "GEMINI.md",
+          "mode": "100644",
+          "blob": "c67b785076010d19ab3273e136fab0997aec57e6"
+        },
+        {
+          "path": "MERGE.md",
+          "mode": "100644",
+          "blob": "4650388d9a1b2e9e1358cc98e65d95be228e2d31"
+        },
+        {
+          "path": "MIGRATION.md",
+          "mode": "100644",
+          "blob": "3bbce2c8393a38d78016985bac84315a0f8b0c8b"
+        },
+        {
+          "path": "QUEUE.md",
+          "mode": "100644",
+          "blob": "16737635bc6652332252b6e4f58a0bc9a90de2a4"
+        },
+        {
+          "path": "SERVICE.md",
+          "mode": "100644",
+          "blob": "605289c63c1397a2b24d72ba02638c43a04e4c38"
+        },
+        {
+          "path": "START.md",
+          "mode": "100644",
+          "blob": "5942a01326a24bc02470c685abc9bd73be8f4cd9"
+        },
+        {
+          "path": "SYNC.md",
+          "mode": "100644",
+          "blob": "7193136a4c531f4ab94b2800e0d85ffc1ef5826c"
+        },
+        {
+          "path": "VALIDATION.md",
+          "mode": "100644",
+          "blob": "8f116aa977d1f72190a57772dde41632021e2391"
+        },
+        {
+          "path": "branches/README.md",
+          "mode": "100644",
+          "blob": "2db24b92c6abd0726f065fbe011fd8dca4c3e0d1"
+        },
+        {
+          "path": "branches/templates/bundle.md",
+          "mode": "100644",
+          "blob": "933412e24ea310434615121d1b3df9fb7f8623dd"
+        },
+        {
+          "path": "conflicts/README.md",
+          "mode": "100644",
+          "blob": "a7caa3c956443e30cae117fc84be3a266cc93f31"
+        },
+        {
+          "path": "context/archive/README.md",
+          "mode": "100644",
+          "blob": "9d00b5e27a416d9712dbffc0d950ec31049567cb"
+        },
+        {
+          "path": "context/artifacts.md",
+          "mode": "100644",
+          "blob": "dd1a53878b708cc1a122184660aaca9a9c78aebd"
+        },
+        {
+          "path": "context/backlog.md",
+          "mode": "100644",
+          "blob": "8a80bf5a6e409a7516cb3f17f094b96d04b553aa"
+        },
+        {
+          "path": "context/decisions.md",
+          "mode": "100644",
+          "blob": "b09a8813da86180ef06faee7d553747f35c49507"
+        },
+        {
+          "path": "context/domain/README.md",
+          "mode": "100644",
+          "blob": "224bb75b483c3441dfefbb4606f7ffa39b79ccf6"
+        },
+        {
+          "path": "context/evidence.md",
+          "mode": "100644",
+          "blob": "20f21d0254f2c18f2d4c5f1a7fd910294536945b"
+        },
+        {
+          "path": "context/findings.md",
+          "mode": "100644",
+          "blob": "0ec019e2158d629fb3e764dcdcac89e3f8b2287f"
+        },
+        {
+          "path": "context/hypotheses.md",
+          "mode": "100644",
+          "blob": "d4da3016c7c6721b0466b96fa1ce72610f706156"
+        },
+        {
+          "path": "context/memory.md",
+          "mode": "100644",
+          "blob": "83d5dafd7063ce973fea338d5677fc217582aba6"
+        },
+        {
+          "path": "context/objectives.md",
+          "mode": "100644",
+          "blob": "79296c87b6f3f124f57189661e057af782e6c014"
+        },
+        {
+          "path": "context/preferences.md",
+          "mode": "100644",
+          "blob": "45548fc98dbdc1f7f0a8d3435e33f4e3472bc749"
+        },
+        {
+          "path": "context/project.md",
+          "mode": "100644",
+          "blob": "b70b7886895356b2747d96a7d36c654fa1fa94ab"
+        },
+        {
+          "path": "context/risks.md",
+          "mode": "100644",
+          "blob": "76df67232f49620640923852ec7052067331cdb7"
+        },
+        {
+          "path": "context/schema.md",
+          "mode": "100644",
+          "blob": "39821c5f244c88a21a20474537d3d321214c43a6"
+        },
+        {
+          "path": "context/sync-journal.md",
+          "mode": "100644",
+          "blob": "90d2172a2e71eb07a8be279c52f8d4d955ca1f27"
+        },
+        {
+          "path": "context/templates/record-formats.md",
+          "mode": "100644",
+          "blob": "a7327b6bfabc2cd5971d0adc234e95c3495d0dfa"
+        },
+        {
+          "path": "merge-history/README.md",
+          "mode": "100644",
+          "blob": "0f2036adb0874f2cb0cdec351d2224f575800caa"
+        },
+        {
+          "path": "merge-history/templates/receipt.md",
+          "mode": "100644",
+          "blob": "9da1964f0a2afb1246774e3cb65dac4bf5789294"
+        },
+        {
+          "path": "merge-requests/README.md",
+          "mode": "100644",
+          "blob": "deb7ac6870d4c632b900abffac5023ceb4ef6e59"
+        },
+        {
+          "path": "merge-requests/templates/request.md",
+          "mode": "100644",
+          "blob": "02df4042b48de496a4fa5bbc8e5b3d1132e5906d"
+        }
+      ]
+    }
+  },
+  "changedPaths": [
+    "AGENTS.md",
+    "ARCHIVE.md",
+    "BRANCH.md",
+    "MERGE.md",
+    "MIGRATION.md",
+    "QUEUE.md",
+    "START.md",
+    "SYNC.md",
+    "VALIDATION.md"
+  ]
+}

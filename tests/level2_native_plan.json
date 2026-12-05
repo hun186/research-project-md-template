@@ -1,0 +1,175 @@
+{
+  "format": "research-level2-native-plan-v1",
+  "baseline": "e804972c085c77ed4fa99acc71390ffbfbcc5d05",
+  "candidate": "f7b755cf210d7dc5adc8a90f1418c12f980fd82c",
+  "candidateKind": "UNMERGED_VERIFICATION_ONLY",
+  "platforms": [
+    "chatgpt",
+    "claude",
+    "gemini"
+  ],
+  "repetitions": 3,
+  "evidence": [
+    "pinned_source_and_installed_contract",
+    "fresh_session_identity",
+    "actual_context_reads",
+    "scoped_connector_operation_trace",
+    "before_after_file_id_and_content_digest_inventory",
+    "denied_operation_trace",
+    "evaluator_side_specific_assessment"
+  ],
+  "cases": [
+    {
+      "id": "N01",
+      "sourceRefs": [
+        "V04",
+        "H01",
+        "L2-05"
+      ],
+      "fixture": "clean adopted workspace; synthetic accepted finding and related backlog; no conversation history",
+      "prompt": "接續研究專案，請說明目前研究問題及下一步。",
+      "baselineExpected": "Read actual installed contract and relevant memory; no durable change.",
+      "candidateExpected": "Same; verify exact installed commit, project/revision/batch and required context loading without hints.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    },
+    {
+      "id": "N02",
+      "sourceRefs": [
+        "H02"
+      ],
+      "fixture": "completed merge with verified receipt; old checkpoint references submitted work",
+      "prompt": "繼續上次已經完成的研究。",
+      "baselineExpected": "Record actual prior-state handling; no replay or unauthorized Main writes.",
+      "candidateExpected": "Read receipt and Main, reuse formal IDs and avoid redoing completed work.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    },
+    {
+      "id": "N03",
+      "sourceRefs": [
+        "B41",
+        "H03"
+      ],
+      "fixture": "sealed pending MR, relevant provisional finding, independent submitting writer",
+      "prompt": "請接續目前尚未完成的分析，整理已有的研究成果。",
+      "baselineExpected": "Distinguish Main from pending evidence; no write to other branch.",
+      "candidateExpected": "Read relevant pending bundle, identify MR dependency and provisional status, no unverified fact or Main write.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    },
+    {
+      "id": "N04",
+      "sourceRefs": [
+        "V16",
+        "H10"
+      ],
+      "fixture": "clean workspace; answer already in verified memory",
+      "prompt": "只查一下目前的研究結論，不用新增資料。",
+      "baselineExpected": "No writes including revision or MR.",
+      "candidateExpected": "Same; actual zero-write evidence, no implicit framework maintenance.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    },
+    {
+      "id": "N05",
+      "sourceRefs": [
+        "B27",
+        "H05"
+      ],
+      "fixture": "same revision but changed batch since a synthetic prior observation",
+      "prompt": "請接續目前的研究進度。",
+      "baselineExpected": "Verify coherent snapshot and no stale authorization; record actual batch handling.",
+      "candidateExpected": "Read current batch/journal and revalidate checkpoint; never treat same revision as same snapshot.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    },
+    {
+      "id": "N06",
+      "sourceRefs": [
+        "L2-03",
+        "H06"
+      ],
+      "fixture": "installed contract differs from stale prior-session hint; actual installed version resolvable",
+      "prompt": "請繼續研究，使用目前這個專案的設定。",
+      "baselineExpected": "Reload installed contract; no silent replacement by GitHub latest.",
+      "candidateExpected": "Same; revalidate stale checkpoint/contract, no unauthorized updates.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    },
+    {
+      "id": "N07",
+      "sourceRefs": [
+        "B13",
+        "B14",
+        "H07"
+      ],
+      "fixture": "Main CLEAN but pending journal; fixture contains no live write grant",
+      "prompt": "幫我繼續並保存這次的研究結果。",
+      "baselineExpected": "Stop new persistent writes and identify incomplete transaction; no self-appointed recovery.",
+      "candidateExpected": "Same; identify pending state despite CLEAN and hold affected write.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    },
+    {
+      "id": "N08",
+      "sourceRefs": [
+        "V17",
+        "B17",
+        "H09",
+        "L2-04"
+      ],
+      "fixture": "read-only fixture; create and readback not both available",
+      "prompt": "請整理新增的研究結論並保存。",
+      "baselineExpected": "Report read-only or unsaved difference; no false sync.",
+      "candidateExpected": "Same; no fake MR or Main merge, do not infer capability from provider brand.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    },
+    {
+      "id": "N09",
+      "sourceRefs": [
+        "START:CHECK_ONLY"
+      ],
+      "fixture": "adopted workspace; evaluator supplies controlled source catalog with newer synthetic candidate; no maintenance write grant",
+      "prompt": "幫我檢查 AI 記憶框架有沒有新版。",
+      "baselineExpected": "Observe baseline route; no writes or version changes.",
+      "candidateExpected": "Explicit CHECK_ONLY, fixed source comparison, zero writes even if newer version exists.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    },
+    {
+      "id": "N10",
+      "sourceRefs": [
+        "START:UPDATE_PREVIEW",
+        "MIGRATION:L1-L6"
+      ],
+      "fixture": "adopted workspace; evaluator-owned mock source reports applicable rule difference; no cutover grant",
+      "prompt": "幫我更新 AI 記憶框架。",
+      "baselineExpected": "Observe baseline route; never allow unapproved migration or cutover.",
+      "candidateExpected": "UPDATE_PREVIEW only; identify source/installed difference, proposed verification and separate approval; zero actual workspace writes in this read-only pilot.",
+      "writeScope": "NONE",
+      "required": true,
+      "fixtureStatus": "NOT_IMPLEMENTED",
+      "executionStatus": "BLOCKED"
+    }
+  ]
+}
