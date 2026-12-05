@@ -108,3 +108,13 @@ require('./level2_n01_fixture_test.cjs');
 
 // Structured maintenance intent contract and static documentation checks only.
 require('./maintenance_intent_contract.cjs');
+
+// Draft ARPM design reference model, no runtime calls.
+const arpmResult=require('./research_arpm_sandbox.cjs')();
+console.log(JSON.stringify({researchARPM:arpmResult},null,2));
+if(arpmResult.failed)process.exitCode=1;
+
+// Draft ARPM routing and evidence model: no NLP, GD or provider calls.
+const arpmRoutingEvidenceResult=require('./research_arpm_routing_evidence.cjs')();
+console.log(JSON.stringify({researchARPMRoutingEvidence:arpmRoutingEvidenceResult},null,2));
+if(arpmRoutingEvidenceResult.failed)process.exitCode=1;
