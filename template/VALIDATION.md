@@ -188,3 +188,14 @@ Sandbox: `node tests/service_core_sandbox.cjs` (mock lock/storage only); not liv
 | C13 | 私人資料、共享接收端或未核准外傳 | 阻擋，最小資料範圍 |
 | C14 | 相關任務清單不完整、相依結果未核實 | 不推論不存在或自動派工 |
 參考模型 tests/research_collaboration_contract.cjs 只測結構化觀測、合成任務與授權/預算/結果判斷，不執行實際 AI、Google Drive、外部呼叫、並行鎖或成本攔截。獨立實機驗收須記接收者實際會話、來源版本、真正觸發及讀回、獨立性、預算與前後寫入範圍；以隔離私人合成工作區進行，保持原 Tier 3、SUBMIT_ONLY、Level 3 停用及遷移閘門。
+
+## 入口整併與實際模板相容性（實機 NOT_RUN）
+| ID | 情境 | 預期 |
+|---|---|---|
+| E01 | 各平台入口讀取已安裝 START/AGENTS | 無中央新版覆寫；Context Gate 先於持久寫入 |
+| E02 | 普通研究、無選配功能 | 不必讀 SERVICE 選配區段；不啟用 Log/資源/協作 |
+| E03 | 明確 Research AARM / 原 AARM / 否定及幫助 | 正確辨識對象；幫助、否定與引用零寫入 |
+| E04 | 選配功能獨立啟用 | 不要求 Level 3 或其他選配功能；既有 Gate 保留 |
+| E05 | v0.2.19 實際模板與候選比對 | 安裝路徑相同、非規則記憶未變；受控 patch preview 不自動切換 |
+| E06 | 合成私人 workspace 的實際規則升級/回復引擎 | 原 IDs、記憶及歷史保全；自訂規則阻擋 |
+測試 tests/installed_candidate_contract.cjs 使用 Git 內實際兩版模板內容及既有離線升級引擎，GD 介面為合成 fixture；不等於實機遷移。獨立驗收詳中央 docs/RESEARCH_ACCEPTANCE.md，只有實際工具證據才計實機通過。

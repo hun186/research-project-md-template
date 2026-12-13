@@ -53,7 +53,7 @@ eq(resource({}),'BASELINE');eq(resource(r),'ELIGIBLE_NOT_DISPATCHED');eq(resourc
 for(const [k,v] of [['authorization','UNKNOWN'],['authorization','DENIED'],['capability','STALE'],['availability','UNKNOWN'],['scopeOK',false],['used',NaN],['limits',[20,NaN]]])eq(resource({...r,[k]:v}),'BLOCKED');
 for(const k of ['external','paid','dispatch'])eq(resource({...r,[k]:true}),'BLOCKED');
 eq(resource({...r,paid:true,separateApproval:true}),'ELIGIBLE_NOT_DISPATCHED');
-const ag=fs.readFileSync(path.join(__dirname,'../template/AGENTS.md'),'utf8'),st=fs.readFileSync(path.join(__dirname,'../template/START.md'),'utf8');
+const ag=fs.readFileSync(path.join(__dirname,'../template/SERVICE.md'),'utf8'),st=fs.readFileSync(path.join(__dirname,'../template/START.md'),'utf8');
 for(const marker of ['RARM-RESOURCE-1','VERIFIED_COPY','LOG_CAPACITY_BLOCKED','永不自動刪除','所有適用硬限制的交集','任務層']){assert.ok(ag.includes(marker),marker);checks++}
 for(const marker of ['選配 Log / 資源意圖分流','零寫入','匯出 AI 資源設定']){assert.ok(st.includes(marker),marker);checks++}
 console.log(JSON.stringify({assertions:checks,actualGD:false,actualAgent:false,actualResourceEnforcement:false,actualLogStorage:false}));

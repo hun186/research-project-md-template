@@ -79,6 +79,6 @@ eq(review({...rr,identityVerified:false}).independent,false);
 eq(review({...rr,mergeAuthorized:true,receiptVerified:true,journalComplete:false,mergeGate:true}).main,'SUBMIT_ONLY');
 eq(review({...rr,mergeAuthorized:true,receiptVerified:true,journalComplete:true,mergeGate:true}).main,'MERGED');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-for(const token of ['RARM-COLLAB-1','HANDOFF_DRAFT','REVIEWED','SUBMIT_ONLY','尚未結清的最大保留量','不可變任務封包','不得因資源不足降級']){assert.ok(read('template/AGENTS.md').includes(token),token);checks++}
+for(const token of ['RARM-COLLAB-1','HANDOFF_DRAFT','REVIEWED','SUBMIT_ONLY','尚未結清的最大保留量','不可變任務封包','不得因資源不足降級']){assert.ok(read('template/SERVICE.md').includes(token),token);checks++}
 for(const token of ['規劃多 AI 研究','執行本專案研究協作','接續指定研究協作任務']){assert.ok(read('template/START.md').includes(token),token);checks++}
 console.log(JSON.stringify({assertions:checks,actualGD:false,actualAgent:false,actualDispatch:false,actualBudgetEnforcement:false}));

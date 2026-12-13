@@ -64,3 +64,6 @@
 
 ### Research AARM 多代理人研究協作（候選，選配）
 「規劃多 AI 研究」先給出是否需要協作、分工、必要證據、資料邊界及預算，不派工。明確「執行本專案研究協作」才核對指定接收者、已核准的不可變任務及資源上限；無可用通道可提供人工交接提詞，不宣稱已啟動其他 AI。「接續指定研究協作任務」核對原版本與回執，避免重複派工。研究結果仍經原 MR/合併 Gate，不能以 AI 多數票或合作代理人同意代替證據及使用者核准。沒有協作設定可照常研究；必要獨立覆核不足須明示。Research AARM 不需同時安裝原 AARM。
+
+## Research AARM 統一入口（候選）
+首次可用「安裝 Research AARM，研究標的為〔標的〕，私人 Google Drive 工作區為〔URL〕」，並指定本 repository URL。已定位的對話可說「繼續研究」；「Research AARM 幫助」僅說明可用指令；「檢查 Research AARM」只查版本及狀態；「更新 Research AARM」「回復 Research AARM」走既有維護預覽及核准。明確指向原 AARM 的指令不屬本框架。所有選配功能按需使用，無須 Level 3；詳見已安裝 START 與 SERVICE 對應區段。

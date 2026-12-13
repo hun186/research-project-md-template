@@ -15,6 +15,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Verify Node runtime
         run: |
           node --version
@@ -68,3 +69,4 @@ jobs:
           node tests/context_delivery_contract.cjs
           node tests/log_resource_contract.cjs
           node tests/research_collaboration_contract.cjs
+          node tests/installed_candidate_contract.cjs

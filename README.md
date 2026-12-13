@@ -89,4 +89,4 @@ Locked fresh-input preflight and end-to-end sandbox: `node tests/integration_san
 
 ## Research AARM — v0.2.20 候選（參考 AARM v1.0.0）
 基準：[AARM v1.0.0](https://github.com/hun186/ai-project-md-template/releases/tag/v1.0.0)，固定 commit `7962d0b099e00fa29cb7b9a5f11273fed5d28c03`；參考其 CORE、Framework Activity Log、Resource Management 及驗收分層，針對 [#12](https://github.com/hun186/research-project-md-template/issues/12) 的記憶脫節與交付核對補強。Research AARM 為本專案研究框架的稱呼，原 AARM 僅作唯讀設計參考；兩者各自版本化，不依賴 AARM 執行期、不要求 Git 作為實際研究記憶。
-新功能：Context Gate、交付/上下文/合併分開核對、可復原交接、選配私有活動 Log 與唯讀效益分析、選配三層資源設定及有界研究協作規範。原 template 檔案路徑與研究 schema 不變；現有 workspace 仍須依原升級預覽、驗收及核准處理。既有 v0.2.19 凍結版保持有效；候選不是正式安裝來源。沙箱與真實 GD/跨平台驗收分開；Level 3 不啟用。詳細範圍及驗收見 [適配紀錄](docs/AARM_V1_ADAPTATION.md)。
+新功能：Context Gate、交付/上下文/合併分開核對、可復原交接、選配私有活動 Log 與唯讀效益分析、選配三層資源設定及有界研究協作規範。原 template 檔案路徑與研究 schema 不變；現有 workspace 仍須依原升級預覽、驗收及核准處理。既有 v0.2.19 凍結版保持有效；候選不是正式安裝來源。沙箱與真實 GD/跨平台驗收分開；Level 3 不啟用。詳細範圍及驗收見 [適配紀錄](docs/AARM_V1_ADAPTATION.md) 與 [獨立驗收矩陣](docs/RESEARCH_ACCEPTANCE.md)。
