@@ -35,3 +35,7 @@
 - Main/契約變動、未完成 journal、檔案摘要或 scope 不符：不沿用 checkpoint 授權或先前驗收；重新定位、取得穩定快照、重新載入並核對現有變更與證據。未完成 journal 或不明維護仍依 START 停止寫入；未核實舊寫者已停止則不得編輯其分支。
 - 無法讀取必要來源、無安全讀回能力或平台工具差異：明示 BLOCKED/READ_ONLY 或待匯入差異；不假稱跨平台同步或冷啟動通過。不自動觸發外部模型、升級、Main 合併或排程。
 交接依原有持久變更提交規則保存；不可為純查詢或只因換平台製造無意義 MR。只有有效唯一合併者可把需長期保留的摘要整合至 Main memory/backlog，按 ARCHIVE 保留原件。未持久化草稿與已提交成果必須分開回報。
+
+## 交付中斷核對 checkpoint（與既有封存格式相容）
+有持久價值的交付在既有可用摘要/交接欄位記錄非結構性核對資訊（不改 service JSON schema）：objective/backlog ID、已核實 project/workspace/installed version、base revision/last_batch_id、必要 evidence/artifact ID 或 TMP 引用、實際成果 ID/版本或內容摘要與讀回結果、預定操作及實際結果、branch/bundle/MR ID、有效回執/映射、未確定步驟、下一步。只存於原本已授權的私人位置；不是新共享 checkpoint、鎖或授權。若現有格式不支援，回覆待匯入差異，不破壞 schema。
+重新接續先依 START Context Gate，核對成果目的地及已有 artifact ID/版本、既存證據 ID/來源與既存 sealed bundle/MR/receipt；將已完成事實和現行可用性分開。對未知建立結果先查原 ID/唯一 request token 及相關清單；若不能證明不存在、不確定清單完整、目標或內容不符，保持 PARTIAL/BLOCKED，不盲重試或覆寫。確認成果已存在且符合本輪交付則僅補尚缺的授權記憶差異；同一 bundle 已存在不得重送；已合併不得重放。新差異仍按原 base/依賴/TMP ID、封存、MR、讀回及合併 Gate。若無法在副作用前可靠保存操作關聯或取得可查回的 ID/token，先不要執行需要可靠復原的新增操作；無能力時回報安全待辦，不假稱可保證冪等。

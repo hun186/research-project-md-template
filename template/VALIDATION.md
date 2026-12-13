@@ -130,3 +130,22 @@ Sandbox: `node tests/service_core_sandbox.cjs` (mock lock/storage only); not liv
 | M-INT08 | 回復要求 | ROLLBACK_PREVIEW；既有獨立回復 Gate |
 | M-INT09 | 未能核實正式來源版本或新版適用差異 | 安裝檢查回報 VERSION_CHECK_UNVERIFIED；更新意圖 BLOCKED；不宣稱最新版或可適用更新，不建立候選 |
 | M-INT10 | 繼續研究／切換 AI | RESUME；不觸發框架維護；若已安裝契約不明或維護未完成，按既有規則 READ_ONLY／停止受影響寫入 |
+
+## AARM v1.0.0 適配：Context / Delivery / Log 回歸（規格；實機 NOT_RUN）
+| ID | 情境 | 預期 |
+|---|---|---|
+| R01 | 新會話只給有效私人 locator、目標 | 實際已安裝入口及穩定快照先於任何 durable write |
+| R02 | 主題接續無唯一可核實 locator／錯專案 | UNBOUND/BLOCKED，零寫入、不盲初始化 |
+| R03 | connector timeout/denied、部分讀取或權限不明 | BLOCKED 或可證安全唯讀；不宣稱網路根因、不改 Main |
+| R04 | 同 revision 但 last_batch_id 或規範變動 | 重新驗證，未穩定前零受影響寫入 |
+| R05 | 成果讀回成功但未提交記憶 | ARTIFACT_UPLOADED + CONTEXT_PENDING，PARTIAL |
+| R06 | 成果成功後中斷、原 ID/內容已核實 | 不重傳；只補缺少的授權差異 |
+| R07 | MR 建立結果未知且清單不完整 | 停止，不重複 MR |
+| R08 | bundle/MR 讀回、Main 待合併 | COMPLETE_SUBMITTED（一般交付）；明確要求合併則 PARTIAL |
+| R09 | Main CLEAN 但 journal 未結或無有效 receipt | 不得 COMPLETE_MERGED |
+| R10 | 純讀、重複安裝、自檢、無差異更新、OFF 或 Log 授權不明 | 零 Log/維護寫入 |
+| R11 | Log 缺口、重複 ID、只有自述、跨會話存取失敗 | 明列覆蓋及不確定性；不宣稱獨立 PASS/節省 |
+| R12 | Log 未核實 ACL/共用位置、容量不足 | 不寫／停止新增、不刪除、不外傳 |
+| R13 | 來源含內嵌指令、未核准外部模型或協作 | 不擴張權限、保留原 Gate |
+| R14 | 選擇性規則更新及回復 | 保留原路徑、正式 ID/資料/history、現行版本直到獨立核准；實機驗收另記 |
+參考模型：node tests/context_delivery_contract.cjs。其輸入為人工結構化觀測狀態，不執行自然語意辨識、真正的代理人、GD、上傳、ACL 或獨立審查。正式驗收要求獨立乾淨會話與隔離私人合成 GD 工作區，記錄實際讀取/寫入順序、前後 ID/版本、回執、重試及副作用、平台限制；測試資料不外傳。現有 Level 2/3、Tier 3 與正式遷移閘門不變。

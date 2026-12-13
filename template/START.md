@@ -34,3 +34,11 @@
 - 「回復 AI 框架」只進入回復盤點及預覽（ROLLBACK_PREVIEW），依既有回復規範核實先前版本、回復能力、備份、交易狀態與獨立專項核准；未核准或不支援則停止，不執行回復。
 - 維護未完成時查證原候選、基準、狀態、授權；相容意圖接續，僅查詢仍唯讀；有歧義或資料不足時停止受影響寫入。不以「繼續研究」、切換 AI、發現新版本、研究主題的產品升級觸發框架更新。
 - 路由須以實際 project ID、workspace ID、template_commit、template_version、有效規範及 journal 查證；不可憑名稱或自述。只採已合併的正式模板 commit，不以開發 PR 取代已安裝規則。新路由僅在正式採用後生效；已安裝規範仍是執行契約。
+
+## 研究上下文連線及入口優先閘門（Context Gate）
+此規範適用已正式安裝本版本的工作區；不是平台自動載入、連線監控或強制攔截器。新會話、換平台、工具連線中斷/重授權、讀寫失敗、目標切換、收到可疑舊 checkpoint 時，先判定當前直接意圖。框架自檢與純查詢不寫入；已知研究專案的持久工作先綁定，不可從一般研究轉為 NEW 或遷移。
+- 以使用者直接提供或已授權可查證的唯一私人 AgentContext locator 定位；只用已授權且與本任務相關的來源查證，不能以研究主題、共享成果資料夾、聊天摘要、同名檔或上一輪聲稱已連線代替根 ID、project ID 與 workspace ID。主題接續若無法唯一核實，只提出最小澄清；不掃全 Drive、不新建替代工作區。
+- 先讀實際已安裝 START/AGENTS、project/memory/schema、適用 journal/QUEUE 及目標所需記憶；核對 template_commit/version、memory_protocol、schema、ACL/工具能力、revision、last_batch_id、sync_state、維護狀態、必要檔案 ID/版本或內容摘要。按 BRANCH 前後驗證穩定快照；不能確認則不得作持久寫入。普通 RESUME 不需要合併權、不能從中央新版代替已安裝契約。
+- 回報連線狀態：UNBOUND（未唯一定位）、READ_ONLY（已定位且可安全讀取但無安全寫入/讀回能力）、BLOCKED（讀取逾時、契約缺失、權限不明、快照變動、journal 未結等阻擋）、BOUND（實際入口與穩定快照已核實；寫入仍逐操作核准與重驗）。另外記 reason_code：CONTEXT_NOT_LOADED / AMBIGUOUS / WRONG_PROJECT / ACCESS_DENIED / TIMEOUT / STALE_SNAPSHOT / MAINTENANCE_PENDING / CAPABILITY_UNVERIFIED / OK，未知不得猜測根因或稱網路斷線。安全可讀與否分開回報；BLOCKED 不代表可讀。
+- 同一會話可重用已核實綁定，但每次持久操作（含獨立成果上傳、封存、MR 建立）前依既有規則重驗身份、實際目的地及契約/快照；成果資料夾須另行核對其與專案的關聯及授權。發現任何變動停止受影響寫入，重載/重建候選並檢查已發生副作用；不自動修復 Main 或重新取得權限。重試只在確定前次沒有副作用或查回原 ID/唯一 token 後按 BRANCH 進行。已確認成功的輸出不重做。
+- UNBOUND/READ_ONLY/BLOCKED 時僅可按現有安全能力提供標明 provisional 的非寫入研究、草稿或待匯入差異；不得把已上傳成果或聊天回覆當成正式專案記憶。若使用者另行要求獨立交付、不做專案持久化，明確區分獨立任務，不報研究專案完成或同步。

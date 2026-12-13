@@ -62,3 +62,7 @@ jobs:
           node tests/workspace_upgrade_sandbox.cjs
           tmp=$(mktemp -d)
           node service/build-template-manifest.cjs research HEAD "$tmp/manifest.json"
+      - name: Maintenance intent and context delivery contracts
+        run: |
+          node tests/maintenance_intent_contract.cjs
+          node tests/context_delivery_contract.cjs
