@@ -21,6 +21,13 @@ for(const [p,t] of oldBy)if(!rule(p)){
 for(const p of ['CHATGPT.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md'])for(const token of ['START.md','AGENTS.md','Context Gate','SUBMIT_ONLY','純讀零寫入','SERVICE.md'])assert.ok(newBy.get(p).includes(token),p+':'+token);
 for(const token of ['RARM-LOG-1','RARM-RESOURCE-1','RARM-COLLAB-1']){assert.ok(newBy.get('AGENTS.md').includes(token));assert.ok(newBy.get('SERVICE.md').includes(token));}
 assert.ok(newBy.get('AGENTS.md').length<git('show','8b31c2531f3a79088e3c80f2bca28befb69c8225:template/AGENTS.md').length);
+// Structured TEST_ONLY reference gate, not actual authorization or natural language.
+function testOnly(x){return !!(x.directScopedApproval&&x.pinnedCandidate&&x.pinnedTree&&x.pinnedPlan&&x.independentVerifier&&x.syntheticPrivateFixture&&x.actualInstalledRules&&x.scopeOK&&x.currentGrant&&x.operationAuthorized&&!x.production&&!x.selfIssued)}
+const testGrant={directScopedApproval:true,pinnedCandidate:true,pinnedTree:true,pinnedPlan:true,independentVerifier:true,syntheticPrivateFixture:true,actualInstalledRules:true,scopeOK:true,currentGrant:true,operationAuthorized:true,production:false,selfIssued:false};
+assert.equal(testOnly(testGrant),true);
+for(const k of Object.keys(testGrant))assert.equal(testOnly({...testGrant,[k]:!testGrant[k]}),false,k);
+for(const p of ['START.md','SERVICE.md'])assert.ok(newBy.get(p).includes('TEST_ONLY_ADOPTED'));
+assert.ok(newBy.get('BOOTSTRAP.md').includes('TEST_ONLY'));
 function fixture(custom=false){
  const items=[],by={},dirs={'':'ROOT'};let n=0,locked=false,writes=0;
  function folder(p){if(dirs[p])return dirs[p];const parts=p.split('/'),name=parts.pop(),parentId=folder(parts.join('/')),id='D'+(++n);dirs[p]=id;items.push({id,name,parentId,kind:'folder',trashed:false});return id}

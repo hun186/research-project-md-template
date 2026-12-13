@@ -195,7 +195,7 @@ Sandbox: `node tests/service_core_sandbox.cjs` (mock lock/storage only); not liv
 | E01 | 各平台入口讀取已安裝 START/AGENTS | 無中央新版覆寫；Context Gate 先於持久寫入 |
 | E02 | 普通研究、無選配功能 | 不必讀 SERVICE 選配區段；不啟用 Log/資源/協作 |
 | E03 | 明確 Research AARM / 原 AARM / 否定及幫助 | 正確辨識對象；幫助、否定與引用零寫入 |
-| E04 | 選配功能獨立啟用 | 不要求 Level 3 或其他選配功能；既有 Gate 保留 |
+| E04 | 選配功能獨立啟用；另測 TEST_ONLY 正反變體 | 不要求 Level 3 或其他選配功能；既有 Gate 保留；候選只有直接專項授權、固定來源及獨立驗收者核實的合成 fixture 才限定採用；錯根、過期、普通接續、自述均阻擋 |
 | E05 | v0.2.19 實際模板與候選比對 | 安裝路徑相同、非規則記憶未變；受控 patch preview 不自動切換 |
 | E06 | 合成私人 workspace 的實際規則升級/回復引擎 | 原 IDs、記憶及歷史保全；自訂規則阻擋 |
 測試 tests/installed_candidate_contract.cjs 使用 Git 內實際兩版模板內容及既有離線升級引擎，GD 介面為合成 fixture；不等於實機遷移。獨立驗收詳中央 docs/RESEARCH_ACCEPTANCE.md，只有實際工具證據才計實機通過。

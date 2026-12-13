@@ -1,5 +1,5 @@
 # BOOTSTRAP — GD 初始化與遷移
-依 START 判斷模式。先核對模板來源 commit、檔案清單、唯一根與私人工作區、實際讀寫能力。不能確定既有狀態或安全權限，不盲建副本。
+依 START 判斷模式。候選版本僅能依 START 的隔離 TEST_ONLY 核准及獨立驗收準備；核對實際候選來源、合成 fixture、唯一維護者及操作授權，不能將一般 NEW/MIGRATION 當成候選採用許可。先核對模板來源 commit、檔案清單、唯一根與私人工作區、實際讀寫能力。不能確定既有狀態或安全權限，不盲建副本。
 ## NEW
 1. 根目錄 ID 綁定；依 START 確認安全的私人工作區。如共享根，私人 AgentContext 使用完整 root ID 命名並先排除既有匹配；不得變更分享權限或洩露私人入口。確認允許的讀者與寫者。
 2. 在授權工作區建立 AgentContext（若入口即私人 AgentContext 則直接使用），逐檔建立 template/ 相對路徑的 UTF-8 Markdown，保留 .github、domain、archive。Drive 可重名，按 folder/file ID 記錄映射。已有同名檔則先比對，不新增重複檔。

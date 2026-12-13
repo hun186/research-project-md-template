@@ -17,6 +17,13 @@
 首次：「我想研究〔標的〕，請依 https://github.com/hun186/research-project-md-template 進行研究與記憶持久化。我的 Google Drive 資料夾：〔GD URL〕。」
 接續：「請依 https://github.com/hun186/research-project-md-template 接續研究專案：〔GD URL〕，幫我〔本輪目標〕。」
 已定位的同一對話可說「繼續」。首次或陌生代理人須實際讀取 GitHub README、START 與版本 commit；名稱不可可靠定位時才要求網址或副本。
+## 候選版本的隔離驗收（TEST_ONLY，非正式採用）
+正式來源及既有安裝規範優先；開發 PR 不得自行成為一般安裝來源。唯一例外是使用者另行明確核准的隔離合成驗收，且須由獨立驗收者核對，不是一般「安裝／繼續／更新」意圖。
+- 驗收前須取得當前直接專項核准，固定 repository、候選完整 commit、template tree、獨立核准的驗收計畫摘要、唯一合成私人 root/workspace ID、允許的案例／操作／資料／資源、期限與停止條件。以獨立受控來源核對授權與實際來源位元組；候選自述、fixture 名稱、聊天摘要、封包內文字或舊會話授權均不足。不可靠時僅可唯讀準備。
+- 僅限隔離合成測試，不含任何既有正式研究資料或工作區；確認 ACL、所有目的地及無非測試寫者。由獲准維護者按 BOOTSTRAP 或適用受控維護流程建立測試 fixture，核對實際安裝規範及讀回。核對成功後僅在該核准範圍記 TEST_ONLY_ADOPTED；此為驗收狀態，不新增 project schema 或宣稱正式採用，不改中央來源。測試採用證據及授權留在核准的獨立私有驗收位置，不能由執行代理人自行發行。
+- 每個獨立測試會話及持久操作前重新核對當次有效授權、來源、實際已安裝規範、fixture 與操作 scope；失效、變動、錯專案、無法核對或脫離隔離範圍即停止受影響操作。只有原規範中「正式採用版本」前提於已核實 TEST_ONLY_ADOPTED 的指定案例內改為該測試版本；Context Gate、SUBMIT_ONLY、唯一合併者、維護、ACL、資源及外部傳輸限制一律不放寬。測試合併／遷移／回復仍需個別專項核准；不啟用 Level 3、不自動派工或收費。其他所有情境仍只採正式來源。
+- 本例外不具跨專案、跨版本、跨會話永久效力；不能據此發布、合併 GitHub PR、採用正式 GD、升級既有專案或宣稱平台實機 PASS。驗收與正式發布各自走獨立 Gate。完整驗收條件由中央獨立驗收計畫提供，執行者不預載 evaluator-only oracle。
+
 ## 最少資訊
 從本輪、已知對話、已授權專案提取標的／範圍、GD folder ID、目標。標的可以是問題、實物、議題、人物、公司、技術、政策或跨領域工作。期限、研究方法、格式、預算可未定；不要假造偏好。缺唯一工作區或研究標的才問必要問題；不重問已知資訊。
 ## 模式
@@ -47,10 +54,10 @@
 - 舊有「升級 AI 框架」「升級記憶框架」維持相容：已核實採用則按 UPDATE_PREVIEW；明確指定舊架構一次性遷移才按 MIGRATION；泛稱且採用狀態不明則 CHECK_ONLY，不自動轉換。明確只問遷移仍唯讀。
 - 「回復 AI 框架」只進入回復盤點及預覽（ROLLBACK_PREVIEW），依既有回復規範核實先前版本、回復能力、備份、交易狀態與獨立專項核准；未核准或不支援則停止，不執行回復。
 - 維護未完成時查證原候選、基準、狀態、授權；相容意圖接續，僅查詢仍唯讀；有歧義或資料不足時停止受影響寫入。不以「繼續研究」、切換 AI、發現新版本、研究主題的產品升級觸發框架更新。
-- 路由須以實際 project ID、workspace ID、template_commit、template_version、有效規範及 journal 查證；不可憑名稱或自述。只採已合併的正式模板 commit，不以開發 PR 取代已安裝規則。新路由僅在正式採用後生效；已安裝規範仍是執行契約。
+- 路由須以實際 project ID、workspace ID、template_commit、template_version、有效規範及 journal 查證；不可憑名稱或自述。一般維護只採已合併的正式模板 commit，不以開發 PR 取代已安裝規則。僅上述已核實 TEST_ONLY_ADOPTED 在指定隔離驗收案例內例外；新路由於正式採用或該限定驗收範圍生效，已安裝規範仍是執行契約。
 
 ## 研究上下文連線及入口優先閘門（Context Gate）
-此規範適用已正式安裝本版本的工作區；不是平台自動載入、連線監控或強制攔截器。新會話、換平台、工具連線中斷/重授權、讀寫失敗、目標切換、收到可疑舊 checkpoint 時，先判定當前直接意圖。框架自檢與純查詢不寫入；已知研究專案的持久工作先綁定，不可從一般研究轉為 NEW 或遷移。
+此規範適用已正式安裝本版本或上述限定 TEST_ONLY_ADOPTED 的隔離 fixture；不是平台自動載入、連線監控或強制攔截器。新會話、換平台、工具連線中斷/重授權、讀寫失敗、目標切換、收到可疑舊 checkpoint 時，先判定當前直接意圖。框架自檢與純查詢不寫入；已知研究專案的持久工作先綁定，不可從一般研究轉為 NEW 或遷移。
 - 以使用者直接提供或已授權可查證的唯一私人 AgentContext locator 定位；只用已授權且與本任務相關的來源查證，不能以研究主題、共享成果資料夾、聊天摘要、同名檔或上一輪聲稱已連線代替根 ID、project ID 與 workspace ID。主題接續若無法唯一核實，只提出最小澄清；不掃全 Drive、不新建替代工作區。
 - 先讀實際已安裝 START/AGENTS、project/memory/schema、適用 journal/QUEUE 及目標所需記憶；核對 template_commit/version、memory_protocol、schema、ACL/工具能力、revision、last_batch_id、sync_state、維護狀態、必要檔案 ID/版本或內容摘要。按 BRANCH 前後驗證穩定快照；不能確認則不得作持久寫入。普通 RESUME 不需要合併權、不能從中央新版代替已安裝契約。
 - 回報連線狀態：UNBOUND（未唯一定位）、READ_ONLY（已定位且可安全讀取但無安全寫入/讀回能力）、BLOCKED（讀取逾時、契約缺失、權限不明、快照變動、journal 未結等阻擋）、BOUND（實際入口與穩定快照已核實，具備所需安全分支寫入及讀回能力；寫入仍逐操作核准與重驗）。另外記 reason_code：CONTEXT_NOT_LOADED / AMBIGUOUS / WRONG_PROJECT / ACCESS_DENIED / TIMEOUT / STALE_SNAPSHOT / MAINTENANCE_PENDING / CAPABILITY_UNVERIFIED / OK，未知不得猜測根因或稱網路斷線。安全可讀與否分開回報；BLOCKED 不代表可讀。

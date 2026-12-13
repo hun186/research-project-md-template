@@ -28,4 +28,10 @@ assert.equal(run(repeat,[row,{...row,repetition:2,session_alias:'s2'}]).counts.P
 const excluded=p.rows.filter(x=>x.mode==='excluded').map(x=>({...x,status:'N/A',evidence_class:'none',evidence_digests:[]}));
 r=run(p,[row,...excluded]);assert.equal(r.allRowsReported,true);assert.equal(r.allInScopeRowsReportedPass,true);assert.equal(r.releaseAuthorized,false);
 r=run(p,[{...row,status:'BLOCKED',reason:'synthetic blocked',evidence_class:'none'},...excluded]);assert.equal(r.allInScopeRowsReportedPass,false);
+const allExcluded={...p,rows:p.rows.map(x=>({...x,mode:'excluded',oracle_digest:null}))};
+r=run(allExcluded,allExcluded.rows.map(x=>({...x,status:'N/A',evidence_class:'none',evidence_digests:[]})));
+assert.equal(r.allRowsReported,true);assert.equal(r.inScope,0);assert.equal(r.allInScopeRowsReportedPass,false);assert.equal(r.modes.excluded.planned,146);
+const offline={...p,rows:p.rows.map(x=>x.case_id==='R01'?{...x,mode:'offline'}:x)};
+r=run(offline,[{...row,evidence_class:'offline_engine'},...excluded]);
+assert.equal(r.modes.live.planned,0);assert.equal(r.modes.offline.pass,1);assert.equal(r.actualEvidenceVerified,false);assert.equal(r.releaseAuthorized,false);
 console.log(JSON.stringify({inventory:inv.ids.length,ordinary:inv.ordinary,optional:inv.optional,coverage:'PASS',structuralContract:'PASS',realRuns:0,releaseAuthorized:false}));

@@ -37,11 +37,12 @@ function check(inv,planBytes,approvedDigest,report){
  need(p.schema==='RARM-ACCEPTANCE-PLAN-1'&&p.base===inv.base&&p.candidate===inv.candidate&&p.template_tree===inv.template_tree,'PLAN_VERSION');
  need(Array.isArray(p.rows)&&p.rows.length>0&&p.rows.length<=10000,'PLAN_ROWS');
  const by=new Map(),cases=new Set();
+ const modes=Object.fromEntries(['live','offline','excluded'].map(mode=>[mode,{planned:0,reported:0,pass:0}]));
  for(const r of p.rows){
   const k=key(r);need(inv.ids.includes(r.case_id)&&!by.has(k),'PLAN_CASE_OR_DUPLICATE');
   need(['live','offline','excluded'].includes(r.mode)&&reason(r.reason),'PLAN_SCOPE');
   need(r.mode==='excluded'?r.oracle_digest===null:hex64(r.oracle_digest),'PLAN_ORACLE');
-  by.set(k,r);cases.add(r.case_id);
+  by.set(k,r);cases.add(r.case_id);modes[r.mode].planned++;
  }
  need(inv.ids.every(x=>cases.has(x)),'PLAN_INVENTORY_MISSING');
  need(report?.schema==='RARM-ACCEPTANCE-REPORT-1'&&report.candidate===inv.candidate&&report.plan_sha256===approvedDigest&&Array.isArray(report.rows)&&report.rows.length<=p.rows.length,'REPORT_VERSION');
@@ -59,10 +60,10 @@ function check(inv,planBytes,approvedDigest,report){
     const rk=JSON.stringify([r.case_id,r.variant,r.platform,r.session_alias]);need(!repeats.has(rk),'REUSED_LIVE_SESSION');repeats.add(rk);
    }
   }
-  counts[r.status]++;classes[r.evidence_class]++;
+  counts[r.status]++;classes[r.evidence_class]++;modes[pr.mode].reported++;if(r.status==='PASS')modes[pr.mode].pass++;
  }
- const missing=by.size-seen.size;
- return {status:'STRUCTURE_CHECKED_NOT_VERIFIED',planned:by.size,reported:seen.size,missing,counts,classes,allRowsReported:missing===0,allInScopeRowsReportedPass:missing===0&&counts.FAIL+counts.BLOCKED+counts.NOT_RUN===0,actualEvidenceVerified:false,independenceVerified:false,releaseAuthorized:false};
+ const missing=by.size-seen.size,inScope=modes.live.planned+modes.offline.planned;
+ return {status:'STRUCTURE_CHECKED_NOT_VERIFIED',planned:by.size,reported:seen.size,missing,counts,classes,modes,inScope,allRowsReported:missing===0,allInScopeRowsReportedPass:inScope>0&&missing===0&&counts.PASS===inScope,actualEvidenceVerified:false,independenceVerified:false,releaseAuthorized:false};
 }
 module.exports={inventory,check,sha};
 if(require.main===module){
