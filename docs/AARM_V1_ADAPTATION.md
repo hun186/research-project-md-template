@@ -6,8 +6,8 @@ Source: hun186/ai-project-md-template v1.0.0, commit 7962d0b099e00fa29cb7b9a5f11
 |---|---|---|
 | CORE / BOOTSTRAP / RESUME | START actual installed contract, private locator, stable snapshot and fail-closed binding | Protocol + structured test |
 | CHECKPOINT / DELIVERY | AGENTS and BRANCH independently verify artifact, sealed bundle/MR, Main and receipt | Protocol + structured test |
-| FRAMEWORK_LOG | Opt-in private session batches, event/evidence separation, read-only diagnostic | Protocol only; no automatic delete, no live log |
-| RESOURCE_MANAGEMENT | Single-agent default, bounded research, no guessed quota or automatic paid tools | Advisory only |
+| FRAMEWORK_LOG | Opt-in private session batches, event/evidence separation, read-only diagnostic | Protocol + structured tests for non-destructive archive and monthly summaries; no live log |
+| RESOURCE_MANAGEMENT | Single-agent default, bounded research, no guessed quota or automatic paid tools | Three-layer optional profile protocol + structured tests; no runtime enforcement |
 | ADAPTIVE_COLLABORATION | Existing isolated branches/QUEUE/MERGE; no delegated tasks or external services activated | Existing protocol retained |
 | UPGRADE / ACCEPTANCE | Existing rule-only upgrade preview and exact-head Tier 3 gates | No path or schema changes; live upgrade/rollback NOT_RUN |
 
@@ -15,6 +15,10 @@ Source: hun186/ai-project-md-template v1.0.0, commit 7962d0b099e00fa29cb7b9a5f11
 1. Candidate static/reference tests and full current-head Hosted CI. Read back actual diff; independent external Review and specific human approval per DELIVERY.md (Tier 3).
 2. Independently reproduce #12 in private synthetic GD, with actual native/connector entry read, context failure after artifact upload, safe recovery without duplicate artifact/MR, stale snapshot, permission/timeout, clean handoff, and separate artifact/context/Main evidence. Test current installed candidate only in approved isolated workspace, not existing projects. Record per-platform coverage and limitations.
 3. Verify actual rule upgrade/rollback, preservation of existing IDs, records, open/closed history and custom rules; do not infer supported migration from unchanged paths. Preserve v0.2.19 until release authorization. No Level 3 activation or change to travel/native AARM.
-4. Later scoped candidates: authorized durable log storage/retention and verified non-destructive archive; resource profile/limits and evidence-based benefit reporting; optional independent agent review/coordination after necessary platform and permission acceptance. No scheduler or additional runtime dependency required.
+4. Next scoped candidate: optional independent agent review/coordination and resource-aware dispatch after necessary platform and permission acceptance. Destructive log retention is expressly deferred; no scheduler or additional runtime dependency required.
 
 Status: candidate specification + test-only structured model. Hosted CI, external review, independent platform/GD acceptance and release approval are not recorded as passed here. Keep #12 open until its applicable evidence and gates are satisfied.
+
+## Phase 2 candidate
+Historical phase 1 CI: [49081657445](https://github.com/hun186/research-project-md-template/actions/runs/49081657445) at 5e85e8538f42a1c29be9e1e397f7cf4ff23e7f60, success. This is not evidence for the new head.
+Phase 2 specifies private immutable Log batches, verified copy-only archive, deduplicated monthly summaries, three-layer RARM-RESOURCE-1 settings and intent separation. Installed template paths/schema and service code remain unchanged; settings/logs remain outside workspace census and disabled/unconfigured by default. Automatic deletion, actual resource enforcement, external dispatch and live GD operations remain unimplemented/unverified. New test-only model tests/log_resource_contract.cjs; latest candidate CI and independent review must be checked separately. No Tier 3 approval inferred.

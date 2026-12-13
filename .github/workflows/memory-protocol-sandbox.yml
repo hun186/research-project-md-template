@@ -66,3 +66,4 @@ jobs:
         run: |
           node tests/maintenance_intent_contract.cjs
           node tests/context_delivery_contract.cjs
+          node tests/log_resource_contract.cjs
