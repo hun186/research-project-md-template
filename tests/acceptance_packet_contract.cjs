@@ -37,3 +37,4 @@ assert.equal(r.modes.live.planned,0);assert.equal(r.modes.offline.pass,1);assert
 console.log(JSON.stringify({inventory:inv.ids.length,ordinary:inv.ordinary,optional:inv.optional,coverage:'PASS',structuralContract:'PASS',realRuns:0,releaseAuthorized:false}));
 require('./handoff_ledger_sandbox.cjs');
 require('./handoff_packet_sandbox.cjs');
+require('./handoff_checkpoint_sandbox.cjs');
