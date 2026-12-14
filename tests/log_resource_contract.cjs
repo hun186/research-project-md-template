@@ -57,3 +57,40 @@ const ag=fs.readFileSync(path.join(__dirname,'../template/SERVICE.md'),'utf8'),s
 for(const marker of ['RARM-RESOURCE-1','VERIFIED_COPY','LOG_CAPACITY_BLOCKED','永不自動刪除','所有適用硬限制的交集','任務層']){assert.ok(ag.includes(marker),marker);checks++}
 for(const marker of ['選配 Log / 資源意圖分流','零寫入','匯出 AI 資源設定']){assert.ok(st.includes(marker),marker);checks++}
 console.log(JSON.stringify({assertions:checks,actualGD:false,actualAgent:false,actualResourceEnforcement:false,actualLogStorage:false}));
+
+// RA-12: hypothetical bounded-observation decision cases, not a watcher or enforcement.
+function observation(x){
+ if(!x.requested)return 'NOT_ENABLED';
+ if(x.active&&['expired','unknownEffect','selfTrigger','lostVisibility','noProgress','overCap','unexpectedGrowth'].some(k=>x[k]===true))return 'STOP_PRESERVE_RECONCILE';
+ if(x.authorized!==true||x.currentWindow!==true||x.scopeVerified!==true)return 'BLOCKED';
+ if(!['positiveControl','negativeControl','resolvedOutputOutside','boundedEvents','boundedRate','boundedBytes','boundedTime','stopVerified','ledgerCurrent'].every(k=>x[k]===true))return 'PREFLIGHT_REQUIRED';
+ if(!Array.isArray(x.dimensions)||!x.dimensions.length)return 'BLOCKED';
+ for(const d of x.dimensions){
+  if(!Array.isArray(d.limits)||!d.limits.length||![...d.limits,d.used,d.reserved,d.next].every(v=>Number.isSafeInteger(v)&&v>=0))return 'BLOCKED';
+  const cap=Math.min(...d.limits);
+  if(d.used>cap||d.reserved>cap-d.used||d.next>cap-d.used-d.reserved)return 'LIMIT_REACHED';
+ }
+ if(x.unknownEffect||x.expired||x.selfTrigger||x.lostVisibility||x.noProgress||x.overCap||x.unexpectedGrowth)return 'BLOCKED';
+ if(x.retry===true&&!(x.rootCauseResolved===true&&x.previousStopped===true&&x.previousEffectsReconciled===true&&x.retryBudgetAvailable===true))return 'BLOCKED';
+ return 'ELIGIBLE_NOT_STARTED';
+}
+const ob={requested:true,active:false,authorized:true,currentWindow:true,scopeVerified:true,positiveControl:true,negativeControl:true,resolvedOutputOutside:true,boundedEvents:true,boundedRate:true,boundedBytes:true,boundedTime:true,stopVerified:true,ledgerCurrent:true,dimensions:[{limits:[100,80],used:50,reserved:10,next:20}]};
+const obs=[
+ [ob,'ELIGIBLE_NOT_STARTED'],
+ [{...ob,requested:false},'NOT_ENABLED'],
+ ...['authorized','currentWindow','scopeVerified'].map(k=>[{...ob,[k]:false},'BLOCKED']),
+ ...['positiveControl','negativeControl','resolvedOutputOutside','boundedEvents','boundedRate','boundedBytes','boundedTime','stopVerified','ledgerCurrent'].map(k=>[{...ob,[k]:false},'PREFLIGHT_REQUIRED']),
+ [{...ob,dimensions:[{...ob.dimensions[0],next:21}]},'LIMIT_REACHED'],
+ [{...ob,dimensions:[{...ob.dimensions[0],reserved:undefined}]},'BLOCKED'],
+ [{...ob,dimensions:[{...ob.dimensions[0],used:Number.MAX_SAFE_INTEGER}]},'LIMIT_REACHED'],
+ [{...ob,dimensions:[]},'BLOCKED'],
+ [{...ob,dimensions:[{...ob.dimensions[0],limits:[NaN]}]},'BLOCKED'],
+ ...['expired','unknownEffect','selfTrigger','lostVisibility','noProgress','overCap','unexpectedGrowth'].map(k=>[{...ob,active:true,[k]:true},'STOP_PRESERVE_RECONCILE']),
+ [{...ob,unknownEffect:true},'BLOCKED'],
+ [{...ob,retry:true,rootCauseResolved:true,previousStopped:true,previousEffectsReconciled:false,retryBudgetAvailable:true},'BLOCKED'],
+ [{...ob,retry:true,rootCauseResolved:true,previousStopped:true,previousEffectsReconciled:true,retryBudgetAvailable:false},'BLOCKED'],
+ [{...ob,retry:true,rootCauseResolved:true,previousStopped:true,previousEffectsReconciled:true,retryBudgetAvailable:true},'ELIGIBLE_NOT_STARTED']
+];
+for(const [x,y] of obs)assert.equal(observation(x),y);
+for(const token of ['有界觀測及累計資源','換會話、重啟、換平台或更新版本不重設','實際解析後的輸出','根因未排除不重試','非強制監控器或新服務'])assert.ok(ag.includes(token),token);
+console.log(JSON.stringify({boundedObservationScenarios:obs.length,actualWatcher:false,actualResourceEnforcement:false,actualGD:false,authorityGranted:false}));
