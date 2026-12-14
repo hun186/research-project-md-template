@@ -53,3 +53,33 @@ for(const token of ['UNBOUND','READ_ONLY','BLOCKED','BOUND','last_batch_id','Con
 for(const token of ['ARTIFACT_UPLOADED','CONTEXT_SUBMITTED','CONTEXT_MERGED','PARTIAL','RARM-LOG-1','零寫入','SUBMIT_ONLY'])assert.ok(read('template/AGENTS.md').includes(token),token);
 assert.ok(read('template/BRANCH.md').includes('不盲重試'));
 console.log(JSON.stringify({structuredScenarios:c.length+ds.length+rs.length+ls.length,staticDocChecks:'PASS',actualNaturalLanguageRuns:0,actualGD:false,actualLog:false}));
+
+ // Structured policy examples only; actual agent intent and behavior remain unverified.
+function checkpointDecision(x){
+ if(x.unknownEffect||x.pendingUnverified)return 'RECONCILE';
+ if(x.readOnly)return 'NO_WRITE';
+ if(!x.durableDiff)return 'NO_WRITE';
+ if(x.binding!=='BOUND'||!x.authorized)return 'PENDING_IMPORT';
+ if(x.meaningfulCheckpoint)return 'SUBMIT_DIFF';
+ return 'RETAIN_PENDING';
+}
+const active={binding:'BOUND',authorized:true,durableDiff:true,meaningfulCheckpoint:true};
+const events=[
+ [active,'SUBMIT_DIFF'],
+ [{...active,readOnly:true},'NO_WRITE'],
+ [{...active,durableDiff:false},'NO_WRITE'],
+ [{...active,unknownEffect:true,durableDiff:false},'RECONCILE'],
+ [{...active,pendingUnverified:true},'RECONCILE'],
+ [{...active,binding:'READ_ONLY'},'PENDING_IMPORT'],
+ [{...active,binding:'BLOCKED'},'PENDING_IMPORT'],
+ [{...active,authorized:false},'PENDING_IMPORT'],
+ [{...active,meaningfulCheckpoint:false},'RETAIN_PENDING'],
+ [{...active,readOnly:true,unknownEffect:true},'RECONCILE']
+];
+for(const [x,y] of events)assert.equal(checkpointDecision(x),y);
+for(const [p,tokens] of [
+ ['template/START.md',['一般研究的最少介入','不逐項請使用者','不新增專項驗收封包','不預載 evaluator-only','失效授權']],
+ ['template/AGENTS.md',['事件驅動的研究記憶','同一主張的新獨立證據','不等容量門檻','零寫入（含 Log）','不得標 NO_CHANGE']],
+ ['template/BRANCH.md',['事件驅動規則','不以專項驗收封包取代 bundle/MR','未知結果先核對']]
+])for(const token of tokens)assert.ok(read(p).includes(token),p+':'+token);
+console.log(JSON.stringify({eventCheckpointScenarios:events.length,staticDocChecks:'PASS',actualNaturalLanguageRuns:0,actualGD:false}));

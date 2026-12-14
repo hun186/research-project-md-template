@@ -4,6 +4,7 @@
 確認 project ID、workspace ID、已安裝協議版本及 Main revision、sync_state=CLEAN；若 Main IN_PROGRESS，等待下一次可驗證 CLEAN 或使用已核實舊快照並標過期，不用混合版本。讀前後核對 project 狀態/revision；若變化重讀，不能保證一致即停止使用該快照。
 列舉已授權 branches/ 與 merge-requests/，以 folder/file ID 核對，而非名稱；只讀相關未合併摘要。新對話可接續明確指定的 branch ID，但不得自動接管仍有寫者的分支；無法確認舊寫者停止則新建分支並引用前序。無需使用者每輪選分支。
 ## 保存與提交
+先依 AGENTS 的事件驅動規則核對相關 Main 記錄、已封存差異及實際交付，僅保存新的持久價值或必要接續資訊；可在同一既有授權 checkpoint 整合相關差異，不以減少 MR 為由拖延必要保存。無差異不建立分支；未知結果先核對而非標無變更。一般研究沿用本協議，不以專項驗收封包取代 bundle/MR、Main 快照或讀回。
 1. 有持久變更才建立 branches/BR-<UUIDv4>，使用工具產生高熵 UUID 或 Drive 伺服器分配的唯一 ID（不能可靠取得則只輸出差異）。建立後核對唯一 folder ID、project ID、base revision。每個對話獨立分支；若建立結果未知，按返回 ID 或唯一 request token 查找，不盲目重試。重名或多個匹配停止。
 2. 以不可變 change-set 保存：manifest、changes、evidence 可合為單一 Markdown bundle；分多檔時先完整寫入讀回，再發佈封存 manifest，列所有檔 ID、版本或可驗證內容摘要。未封存或不全者不得合併。後續修訂建立新 UUID bundle，引用 supersedes；不能改已提交內容。未提交草稿也僅可由唯一寫者更新。
 3. 記錄變更操作 add/update/propose-retire、目標路徑、既有正式 ID 或臨時 ID、base record（涉及欄位的原值/預期不存在）、新值、證據、來源時間與限制；不提交整份覆寫 Main 文件。新紀錄用 TMP-<branch-id>-<bundle-id>-<local-counter>，所有跨檔引用用同一臨時 ID；只有合併者分配正式 ID。新 domain/schema 提交定義與依賴，不直接建立 Main 檔。
