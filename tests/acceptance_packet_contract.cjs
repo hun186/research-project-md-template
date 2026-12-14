@@ -38,3 +38,4 @@ console.log(JSON.stringify({inventory:inv.ids.length,ordinary:inv.ordinary,optio
 require('./handoff_ledger_sandbox.cjs');
 require('./handoff_packet_sandbox.cjs');
 require('./handoff_checkpoint_sandbox.cjs');
+require('./handoff_task_sandbox.cjs');
