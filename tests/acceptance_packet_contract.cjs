@@ -39,3 +39,4 @@ require('./handoff_ledger_sandbox.cjs');
 require('./handoff_packet_sandbox.cjs');
 require('./handoff_checkpoint_sandbox.cjs');
 require('./handoff_task_sandbox.cjs');
+require('./handoff_workflow_sandbox.cjs');
