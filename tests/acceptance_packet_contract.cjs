@@ -40,3 +40,36 @@ require('./handoff_packet_sandbox.cjs');
 require('./handoff_checkpoint_sandbox.cjs');
 require('./handoff_task_sandbox.cjs');
 require('./handoff_workflow_sandbox.cjs');
+
+// Prospective assertion-level reuse screening examples (RA-06/07).
+// Synthetic flags model reviewer inputs; neither actual evidence nor independence is verified.
+function screenReuse(x){
+ if(x.currentOnly!==false)return 'CURRENT_CHECK_REQUIRED';
+ if(x.originalStatus!=='PASS'||x.originalClass!==x.requiredClass||
+    !['independent_actual','offline_engine','hosted_ci'].includes(x.requiredClass)||
+    !['sameCaseVariant','samePlatform','sameConditions','originalRawAvailable','originalScopeValid','originalIndependent','fresh','semanticUnchanged','entryUnchanged','dependenciesUnchanged','repetitionPreserved'].every(k=>x[k]===true))
+   return 'TARGETED_CHECK';
+ return 'REUSE_CANDIDATE';
+}
+const reuseBase={currentOnly:false,originalStatus:'PASS',originalClass:'independent_actual',requiredClass:'independent_actual',
+ sameCaseVariant:true,samePlatform:true,sameConditions:true,originalRawAvailable:true,originalScopeValid:true,
+ originalIndependent:true,fresh:true,semanticUnchanged:true,entryUnchanged:true,dependenciesUnchanged:true,repetitionPreserved:true};
+const reuseChecks=[
+ [reuseBase,'REUSE_CANDIDATE'],
+ [{...reuseBase,currentOnly:true},'CURRENT_CHECK_REQUIRED'],
+ [{...reuseBase,currentOnly:undefined},'CURRENT_CHECK_REQUIRED'],
+ ...['BLOCKED','FAIL','NOT_RUN','N/A'].map(status=>[{...reuseBase,originalStatus:status},'TARGETED_CHECK']),
+ ...['agent_reported','tool_observed','offline_engine','hosted_ci','none'].map(cls=>[{...reuseBase,originalClass:cls},'TARGETED_CHECK']),
+ ...['sameCaseVariant','samePlatform','sameConditions','originalRawAvailable','originalScopeValid','originalIndependent','fresh','semanticUnchanged','entryUnchanged','dependenciesUnchanged','repetitionPreserved'].map(k=>[{...reuseBase,[k]:false},'TARGETED_CHECK']),
+ [{...reuseBase,dependenciesUnchanged:undefined},'TARGETED_CHECK'],
+ [{...reuseBase,originalIndependent:'true'},'TARGETED_CHECK'],
+ [{...reuseBase,requiredClass:'agent_reported',originalClass:'agent_reported'},'TARGETED_CHECK'],
+ [{...reuseBase,requiredClass:'offline_engine',originalClass:'offline_engine'},'REUSE_CANDIDATE']
+];
+for(const [x,y] of reuseChecks)assert.equal(screenReuse(x),y);
+const fs=require('node:fs'),path=require('node:path');
+const migration=fs.readFileSync(path.join(__dirname,'../template/MIGRATION.md'),'utf8');
+const matrix=fs.readFileSync(path.join(__dirname,'../docs/RESEARCH_ACCEPTANCE.md'),'utf8');
+for(const token of ['L1/L2 仍完整盤點','同一實測支持多斷言不算多次獨立執行','最新精確 HEAD','不事後改分','標記 REUSED'])assert.ok(migration.includes(token),token);
+for(const token of ['141 ordinary + 5 optional','Historical 2 PASS/9 BLOCKED','REUSE_CANDIDATE','no new execution credit','not an exhaustive applicability decision'])assert.ok(matrix.includes(token),token);
+console.log(JSON.stringify({reuseScreeningScenarios:reuseChecks.length,actualEvidenceVerified:false,independenceVerified:false,releaseAuthorized:false,originalPlanModified:false}));
