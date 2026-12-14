@@ -1,0 +1,17 @@
+# Acceptance handoff ledger — experimental offline increment (#14)
+
+This is separate from installed Research AARM, not a new released protocol. The v0.2.20 candidate and its E2E history are unchanged. The library `tests/handoff_ledger.cjs` has no I/O or connector and does not enforce authorization, verify independent roles, establish receipt authenticity, verify actual evidence bytes, or grant adoption/PASS/merge/release.
+
+## Caller contract
+
+An authorized private evaluator supplies an independently checked scope with schema `RARM-HANDOFF-SCOPE-1`, opaque scopeId and anchorId, exact candidate (40 hex) and planSha256 (64 hex), startsAt and expiresAt (canonical UTC milliseconds), and opening and caps objects. The opening balance must include all previously applicable operations; do not substitute a stale balance or reset on transfer. All counters are safe nonnegative integers: reads (attempts), mutations (attempts including known/uncertain effects), uploadedBytes, paidCalls. Preserve out-of-window attempts and accounting discrepancies; do not erase them. The caller must check actual scope, evidence and clock separately.
+
+Each immutable receipt has schema `RARM-HANDOFF-RECEIPT-1`, scopeId/candidate/planSha256, opaque unique id, previous receipt ID (or anchorId), sequence starting at 1, session and stage aliases, observedAt (UTC milliseconds), delta counters (not cumulative totals), unknownEffects boolean, and evidence array of unique {kind,sha256}. Accepted evidence kinds: task, trace, before, after, result. The evaluator stores actual raw evidence privately before ending each phase; digests without original evidence are insufficient. No private locator, oracle, actual research content, credentials or production logs in this repository.
+
+Call `reconcile(scope, receipts, asOf)` with the complete known receipt sequence; it accepts reordered identical receipts, counts exact replays once, rejects forks, stale/missing predecessors, scope mismatches, invalid timestamps and invalid counters. It reports cumulative totals, signed remaining values, evidence gaps and violations including out-of-window attempts, unknown effects and cap overruns. It never drops a valid recorded out-of-window attempt from totals. A RECONCILED result means structural reconciliation only; EVIDENCE_INCOMPLETE and BLOCKED are not actual test findings. An expired window is BLOCKED even for valid historical receipts; historical totals remain available for an independently approved subsequent audit.
+
+No cryptographic authenticity, atomic append, durable persistence, actual tool interception, clock trust, proof of completeness, cross-session coordination or independence is provided by this offline helper. A malicious or incomplete ledger can omit operations. Treat the scope, anchor, receipts, trace, role mapping and evidence bytes as separately verified inputs; the caller must stop if completeness or effects are unknown. A new read-only audit grant requires separate direct authorization and carries the accumulated balance, not an automatic extension.
+
+## Testing
+
+`node tests/handoff_ledger_sandbox.cjs` — synthetic structural tests; also called by existing acceptance packet contract in Hosted CI. No Drive or real AI invocation. The next increment must define the private storage/transport and evidence capture adapter, then test interruption, fresh sessions and readback on approved fixtures. No change to template or existing acceptance requirements in this increment.
