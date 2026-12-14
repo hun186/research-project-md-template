@@ -35,3 +35,8 @@ const offline={...p,rows:p.rows.map(x=>x.case_id==='R01'?{...x,mode:'offline'}:x
 r=run(offline,[{...row,evidence_class:'offline_engine'},...excluded]);
 assert.equal(r.modes.live.planned,0);assert.equal(r.modes.offline.pass,1);assert.equal(r.actualEvidenceVerified,false);assert.equal(r.releaseAuthorized,false);
 console.log(JSON.stringify({inventory:inv.ids.length,ordinary:inv.ordinary,optional:inv.optional,coverage:'PASS',structuralContract:'PASS',realRuns:0,releaseAuthorized:false}));
+require('./handoff_ledger_sandbox.cjs');
+require('./handoff_packet_sandbox.cjs');
+require('./handoff_checkpoint_sandbox.cjs');
+require('./handoff_task_sandbox.cjs');
+require('./handoff_workflow_sandbox.cjs');
