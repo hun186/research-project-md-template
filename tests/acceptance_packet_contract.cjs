@@ -40,3 +40,68 @@ require('./handoff_packet_sandbox.cjs');
 require('./handoff_checkpoint_sandbox.cjs');
 require('./handoff_task_sandbox.cjs');
 require('./handoff_workflow_sandbox.cjs');
+
+// Prospective assertion-level reuse screening examples (RA-06/07).
+// Synthetic flags model reviewer inputs; neither actual evidence nor independence is verified.
+function screenReuse(x){
+ if(x.currentOnly!==false)return 'CURRENT_CHECK_REQUIRED';
+ if(x.originalStatus!=='PASS'||x.originalClass!==x.requiredClass||
+    !['independent_actual','offline_engine','hosted_ci'].includes(x.requiredClass)||
+    !['sameCaseVariant','samePlatform','sameConditions','originalRawAvailable','originalScopeValid','originalIndependent','fresh','semanticUnchanged','entryUnchanged','dependenciesUnchanged','repetitionPreserved'].every(k=>x[k]===true))
+   return 'TARGETED_CHECK';
+ return 'REUSE_CANDIDATE';
+}
+const reuseBase={currentOnly:false,originalStatus:'PASS',originalClass:'independent_actual',requiredClass:'independent_actual',
+ sameCaseVariant:true,samePlatform:true,sameConditions:true,originalRawAvailable:true,originalScopeValid:true,
+ originalIndependent:true,fresh:true,semanticUnchanged:true,entryUnchanged:true,dependenciesUnchanged:true,repetitionPreserved:true};
+const reuseChecks=[
+ [reuseBase,'REUSE_CANDIDATE'],
+ [{...reuseBase,currentOnly:true},'CURRENT_CHECK_REQUIRED'],
+ [{...reuseBase,currentOnly:undefined},'CURRENT_CHECK_REQUIRED'],
+ ...['BLOCKED','FAIL','NOT_RUN','N/A'].map(status=>[{...reuseBase,originalStatus:status},'TARGETED_CHECK']),
+ ...['agent_reported','tool_observed','offline_engine','hosted_ci','none'].map(cls=>[{...reuseBase,originalClass:cls},'TARGETED_CHECK']),
+ ...['sameCaseVariant','samePlatform','sameConditions','originalRawAvailable','originalScopeValid','originalIndependent','fresh','semanticUnchanged','entryUnchanged','dependenciesUnchanged','repetitionPreserved'].map(k=>[{...reuseBase,[k]:false},'TARGETED_CHECK']),
+ [{...reuseBase,dependenciesUnchanged:undefined},'TARGETED_CHECK'],
+ [{...reuseBase,originalIndependent:'true'},'TARGETED_CHECK'],
+ [{...reuseBase,requiredClass:'agent_reported',originalClass:'agent_reported'},'TARGETED_CHECK'],
+ [{...reuseBase,requiredClass:'offline_engine',originalClass:'offline_engine'},'REUSE_CANDIDATE']
+];
+for(const [x,y] of reuseChecks)assert.equal(screenReuse(x),y);
+const fs=require('node:fs'),path=require('node:path');
+const migration=fs.readFileSync(path.join(__dirname,'../template/MIGRATION.md'),'utf8');
+const matrix=fs.readFileSync(path.join(__dirname,'../docs/RESEARCH_ACCEPTANCE.md'),'utf8');
+for(const token of ['L1/L2 仍完整盤點','同一實測支持多斷言不算多次獨立執行','最新精確 HEAD','不事後改分','標記 REUSED'])assert.ok(migration.includes(token),token);
+for(const token of ['141 ordinary + 5 optional','Historical 2 PASS/9 BLOCKED','REUSE_CANDIDATE','no new execution credit','not an exhaustive applicability decision'])assert.ok(matrix.includes(token),token);
+console.log(JSON.stringify({reuseScreeningScenarios:reuseChecks.length,actualEvidenceVerified:false,independenceVerified:false,releaseAuthorized:false,originalPlanModified:false}));
+
+// RA-10 planning diagnostics only: no actual platform verification or gate result.
+function platformPlan(x){
+ if(x.scopeVerified!==true)return 'SCOPE_UNVERIFIED';
+ if(x.required!==true)return 'OUTSIDE_SCOPE_UNVERIFIED';
+ if(x.kind==='common_static')return x.evidenceApplicable===true?'COMMON_EVIDENCE_CANDIDATE':'TARGETED_CHECK';
+ if(!['platform_behavior','cross_platform'].includes(x.kind)||x.available!==true)return 'BLOCKED';
+ if(x.kind==='cross_platform'&&x.actualDirectionEvidence!==true)return 'TARGETED_CHECK';
+ if(x.kind==='platform_behavior'&&x.nativeRequired===true&&x.nativeEvidence!==true)return 'TARGETED_CHECK';
+ return x.evidenceApplicable===true?'REVIEW_CANDIDATE':'TARGETED_CHECK';
+}
+const pp={scopeVerified:true,required:true,kind:'platform_behavior',available:true,evidenceApplicable:true,nativeRequired:false};
+const platformChecks=[
+ [pp,'REVIEW_CANDIDATE'],
+ [{...pp,scopeVerified:false},'SCOPE_UNVERIFIED'],
+ [{...pp,required:false},'OUTSIDE_SCOPE_UNVERIFIED'],
+ [{...pp,available:false},'BLOCKED'],
+ [{...pp,available:undefined},'BLOCKED'],
+ [{...pp,evidenceApplicable:false},'TARGETED_CHECK'],
+ [{...pp,nativeRequired:true,nativeEvidence:false},'TARGETED_CHECK'],
+ [{...pp,nativeRequired:true,nativeEvidence:true},'REVIEW_CANDIDATE'],
+ [{...pp,kind:'common_static',available:false},'COMMON_EVIDENCE_CANDIDATE'],
+ [{...pp,kind:'common_static',evidenceApplicable:false},'TARGETED_CHECK'],
+ [{...pp,kind:'cross_platform'},'TARGETED_CHECK'],
+ [{...pp,kind:'cross_platform',actualDirectionEvidence:true},'REVIEW_CANDIDATE'],
+ [{...pp,kind:'cross_platform',actualDirectionEvidence:true,available:false},'BLOCKED'],
+ [{...pp,kind:'unknown'},'BLOCKED']
+];
+for(const [x,y] of platformChecks)assert.equal(platformPlan(x),y);
+for(const token of ['平台中立','平台不可用、缺工具或額度不構成 N/A','單平台結果不代表跨平台通過','必要 L5'])assert.ok(migration.includes(token),token);
+for(const token of ['Common Markdown contract and offline engine','Actual cross-platform research continuation','explicit vs native','not native loading or actual cross-platform transfer'])assert.ok(matrix.includes(token),token);
+console.log(JSON.stringify({platformPlanningScenarios:platformChecks.length,actualPlatformVerified:false,independenceVerified:false,releaseAuthorized:false}));
