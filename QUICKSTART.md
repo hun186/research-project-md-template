@@ -67,3 +67,9 @@
 
 ## Research AARM 統一入口（候選）
 首次可用「安裝 Research AARM，研究標的為〔標的〕，私人 Google Drive 工作區為〔URL〕」，並指定本 repository URL。已定位的對話可說「繼續研究」；「Research AARM 幫助」僅說明可用指令；「檢查 Research AARM」只查版本及狀態；「更新 Research AARM」「回復 Research AARM」走既有維護預覽及核准。明確指向原 AARM 的指令不屬本框架。所有選配功能按需使用，無須 Level 3；詳見已安裝 START 與 SERVICE 對應區段。
+
+## v0.2.22 精進重點（候選，參考 AARM v1.1.6）
+- **單一 AI 平台自主完備**：使用單一 AI 平台訂閱即可完成安裝、更新、研究持久化與跨會話接續，無需另購第二家 AI、啟用協作或預先配置資源。遇 HTTP 403 或工具不可用回報環境 `BLOCKED`，不代表框架失效。
+- **短指令接續**：已綁定工作區說「繼續」或「繼續研究」，會自動完成 Context Gate、對帳待合併 MR／重疊分支與跨會話批次 checkpoint，優先續接未完項並在有效上限內推進；離線時僅做安全本機／唯讀草稿，重連後先對帳再寫入。
+- **版本通道與非破壞性回復**：預設採用最新正式 Stable 版本；僅切換來源／通道屬 metadata-only 切換（不等同 `NO_UPDATE_REQUIRED`）。框架回復絕不回退研究資料、記憶、證據或成果檔。
+
