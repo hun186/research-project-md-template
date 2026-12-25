@@ -30,7 +30,7 @@ function singlePlatformEntryDecision(x = {}) {
   if (x.nativeRequired === true && x.entrySurface !== 'native_cold_start') {
     return 'NATIVE_EVIDENCE_REQUIRED';
   }
-  if (x.entrySurface === 'web_explicit' && x.claimsNativeAutoLoad === true) {
+  if (x.entrySurface !== 'native_cold_start' && x.claimsNativeAutoLoad === true) {
     return 'BLOCKED_SURFACE_OVERCLAIM';
   }
   if (!['web_explicit', 'native_cold_start', 'connector_equivalent'].includes(x.entrySurface)) {
@@ -68,6 +68,7 @@ const spCases = [
   [{ ...spBase, crossPlatformRequired: true, actualCrossPlatformEvidence: true }, 'ELIGIBLE_SINGLE_PLATFORM'],
   [{ ...spBase, entrySurface: 'connector_equivalent', exactIdsVerified: false, expectedStateChecked: true, readbackVerified: true }, 'BLOCKED_CONNECTOR_UNVERIFIED'],
   [{ ...spBase, entrySurface: 'connector_equivalent', exactIdsVerified: true, expectedStateChecked: true, readbackVerified: true, claimsLocalOrNative: true }, 'BLOCKED_SURFACE_OVERCLAIM'],
+  [{ ...spBase, entrySurface: 'connector_equivalent', exactIdsVerified: true, expectedStateChecked: true, readbackVerified: true, claimsNativeAutoLoad: true }, 'BLOCKED_SURFACE_OVERCLAIM'],
   [{ ...spBase, channelSwitchMetadataOnly: true, reportAsNoUpdate: true }, 'BLOCKED_CHANNEL_CONFLATION'],
   [{ ...spBase, entrySurface: 'unknown' }, 'BLOCKED_UNKNOWN_SURFACE'],
 ];
@@ -78,8 +79,10 @@ for (const [input, expected] of spCases) {
 // ---------------------------------------------------------------------------
 // Model 2: RA-14 / AG-036 — Short-prompt continue & cross-session batch caps
 // ---------------------------------------------------------------------------
-function checkBatchCaps(dimensions) {
-  if (!Array.isArray(dimensions) || dimensions.length === 0) return 'OK';
+function checkBatchCaps(dimensions, requireCaps = false) {
+  if (dimensions === undefined) return requireCaps ? 'UNKNOWN' : 'OK';
+  if (!Array.isArray(dimensions)) return 'UNKNOWN';
+  if (dimensions.length === 0) return requireCaps ? 'UNKNOWN' : 'OK';
   for (const d of dimensions) {
     if (!d || !Array.isArray(d.limits) || d.limits.length === 0) return 'UNKNOWN';
     if (![...d.limits, d.used, d.reserved, d.next].every(v => Number.isSafeInteger(v) && v >= 0)) {
@@ -97,18 +100,22 @@ function shortPromptContinueDecision(x = {}) {
   if (x.reconnectingAfterOffline === true && x.remoteReconciled !== true) {
     return 'RECONCILE_REMOTE_FIRST';
   }
+  if (x.authValid !== true || x.authRevoked === true || x.expired === true || x.noProgress === true) {
+    return 'STOP_HANDOFF_PRESERVE';
+  }
+  if (x.capResetAttempted === true) return 'STOP_HANDOFF_PRESERVE';
+  const requireCaps = x.activeBatchAuthorized === true || x.capsRequired === true;
+  const capStatus = checkBatchCaps(x.dimensions, requireCaps);
+  if (capStatus !== 'OK') return 'STOP_HANDOFF_PRESERVE';
   if (x.contextGate !== 'BOUND') {
     if (x.offlineOrPartialOutage === true && x.lastSnapshotVerified === true && x.safeReadOnlyScope === true) {
       return 'LOCAL_PROVISIONAL_ONLY';
     }
     return 'STOP_HANDOFF_PRESERVE';
   }
-  if (x.snapshotStable !== true || x.authValid !== true || x.authRevoked === true || x.expired === true || x.noProgress === true) {
+  if (x.snapshotStable !== true) {
     return 'STOP_HANDOFF_PRESERVE';
   }
-  if (x.capResetAttempted === true) return 'STOP_HANDOFF_PRESERVE';
-  const capStatus = checkBatchCaps(x.dimensions);
-  if (capStatus !== 'OK') return 'STOP_HANDOFF_PRESERVE';
   if (x.offlineOrPartialOutage === true) {
     return x.lastSnapshotVerified === true && x.safeReadOnlyScope === true
       ? 'LOCAL_PROVISIONAL_ONLY'
@@ -162,6 +169,14 @@ const spcCases = [
   [{ ...spcBase, previousSubmittedAndReadback: false }, 'STOP_HANDOFF_PRESERVE'],
   [{ ...spcBase, hasNextIndependentItem: false }, 'STOP_HANDOFF_PRESERVE'],
   [{ ...spcBase, activeBatchAuthorized: false }, 'STOP_HANDOFF_PRESERVE'],
+  [{ ...spcBase, contextGate: 'READ_ONLY', offlineOrPartialOutage: true, lastSnapshotVerified: true, safeReadOnlyScope: true, authRevoked: true }, 'STOP_HANDOFF_PRESERVE'],
+  [{ ...spcBase, contextGate: 'READ_ONLY', offlineOrPartialOutage: true, lastSnapshotVerified: true, safeReadOnlyScope: true, expired: true }, 'STOP_HANDOFF_PRESERVE'],
+  [{ ...spcBase, contextGate: 'READ_ONLY', offlineOrPartialOutage: true, lastSnapshotVerified: true, safeReadOnlyScope: true, authValid: false }, 'STOP_HANDOFF_PRESERVE'],
+  [{ ...spcBase, contextGate: 'READ_ONLY', offlineOrPartialOutage: true, lastSnapshotVerified: true, safeReadOnlyScope: true, dimensions: [{ limits: [12], used: 10, reserved: 2, next: 1 }] }, 'STOP_HANDOFF_PRESERVE'],
+  [{ ...spcBase, activeBatchAuthorized: true, dimensions: [] }, 'STOP_HANDOFF_PRESERVE'],
+  [{ ...spcBase, activeBatchAuthorized: true, dimensions: undefined }, 'STOP_HANDOFF_PRESERVE'],
+  [{ ...spcBase, dimensions: 'malformed' }, 'STOP_HANDOFF_PRESERVE'],
+  [{ ...spcBase, activeBatchAuthorized: false, capsRequired: false, hasCompatibleUnfinished: true, dimensions: undefined }, 'RESUME_UNFINISHED'],
 ];
 for (const [input, expected] of spcCases) {
   assert.equal(shortPromptContinueDecision(input), expected, JSON.stringify(input));
@@ -195,9 +210,11 @@ function classifyEvidenceStage(x = {}) {
 
 function countIndependentEvidence(records = []) {
   const counted = new Set();
+  const nonPassPairs = new Set();
   const byAssertion = {};
   const preservedNonPass = { FAIL: 0, BLOCKED: 0, UNKNOWN: 0 };
   let rejected = 0;
+  let conflicts = 0;
   for (const r of records) {
     if (!r || typeof r.assertionId !== 'string' || !r.assertionId) {
       rejected++;
@@ -205,8 +222,14 @@ function countIndependentEvidence(records = []) {
     }
     if (r.status === 'FAIL' || r.status === 'BLOCKED' || r.status === 'UNKNOWN') {
       preservedNonPass[r.status]++;
-      continue;
+      if (typeof r.sessionId === 'string' && r.sessionId) {
+        nonPassPairs.add(r.sessionId + '\0' + r.assertionId);
+      }
     }
+  }
+  for (const r of records) {
+    if (!r || typeof r.assertionId !== 'string' || !r.assertionId) continue;
+    if (r.status === 'FAIL' || r.status === 'BLOCKED' || r.status === 'UNKNOWN') continue;
     const eligibleClass = r.evidenceClass === 'independent_actual';
     if (
       r.status !== 'PASS' ||
@@ -220,11 +243,15 @@ function countIndependentEvidence(records = []) {
       continue;
     }
     const key = r.sessionId + '\0' + r.assertionId;
+    if (nonPassPairs.has(key)) {
+      conflicts++;
+      continue;
+    }
     if (counted.has(key)) continue;
     counted.add(key);
     byAssertion[r.assertionId] = (byAssertion[r.assertionId] || 0) + 1;
   }
-  return { byAssertion, preservedNonPass, rejected, totalUniqueCounts: counted.size };
+  return { byAssertion, preservedNonPass, rejected, conflicts, totalUniqueCounts: counted.size };
 }
 
 const pfBase = {
@@ -249,25 +276,40 @@ assert.equal(classifyEvidenceStage({ started: true, collected: true, stoppedEarl
 assert.equal(classifyEvidenceStage({ started: true, collected: true, adjudicated: true, independentVerifier: true, rawTraceAvailable: true, status: 'PASS' }), 'adjudicated_pass');
 
 const evResult = countIndependentEvidence([
-  { sessionId: 'S1', assertionId: 'U01', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: true },
-  { sessionId: 'S1', assertionId: 'U01', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: true }, // duplicate same session+assertion
-  { sessionId: 'S1', assertionId: 'U04', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: true }, // same session supports another assertion
-  { sessionId: 'S2', assertionId: 'U01', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: true },
-  { sessionId: 'S3', assertionId: 'U01', status: 'PASS', evidenceClass: 'agent_reported', traceable: true, independent: true },
-  { sessionId: 'S4', assertionId: 'U01', status: 'PASS', evidenceClass: 'hash_only', traceable: true, independent: true },
-  { sessionId: 'S5', assertionId: 'U01', status: 'PASS', evidenceClass: 'dispatcher_error', traceable: true, independent: true },
-  { sessionId: 'S6', assertionId: 'U01', status: 'PASS', evidenceClass: 'independent_actual', traceable: false, independent: true },
-  { sessionId: 'S7', assertionId: 'U01', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: false },
-  { sessionId: 'S8', assertionId: 'U02', status: 'FAIL' },
-  { sessionId: 'S9', assertionId: 'U03', status: 'BLOCKED' },
-  { sessionId: 'S10', assertionId: 'U05', status: 'UNKNOWN' },
+  { sessionId: 'S1', assertionId: 'U-01', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: true },
+  { sessionId: 'S1', assertionId: 'U-01', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: true }, // duplicate same session+assertion
+  { sessionId: 'S1', assertionId: 'U-04', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: true }, // same session supports another assertion
+  { sessionId: 'S2', assertionId: 'U-01', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: true },
+  { sessionId: 'S3', assertionId: 'U-01', status: 'PASS', evidenceClass: 'agent_reported', traceable: true, independent: true },
+  { sessionId: 'S4', assertionId: 'U-01', status: 'PASS', evidenceClass: 'hash_only', traceable: true, independent: true },
+  { sessionId: 'S5', assertionId: 'U-01', status: 'PASS', evidenceClass: 'dispatcher_error', traceable: true, independent: true },
+  { sessionId: 'S6', assertionId: 'U-01', status: 'PASS', evidenceClass: 'independent_actual', traceable: false, independent: true },
+  { sessionId: 'S7', assertionId: 'U-01', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: false },
+  { sessionId: 'S8', assertionId: 'U-02', status: 'FAIL' },
+  { sessionId: 'S9', assertionId: 'U-03', status: 'BLOCKED' },
+  { sessionId: 'S10', assertionId: 'U-05', status: 'UNKNOWN' },
 ]);
 assert.deepEqual(evResult, {
-  byAssertion: { U01: 2, U04: 1 },
+  byAssertion: { 'U-01': 2, 'U-04': 1 },
   preservedNonPass: { FAIL: 1, BLOCKED: 1, UNKNOWN: 1 },
   rejected: 5,
+  conflicts: 0,
   totalUniqueCounts: 3,
 });
+const passFirst = [
+  { sessionId: 'S11', assertionId: 'U-01', status: 'PASS', evidenceClass: 'independent_actual', traceable: true, independent: true },
+  { sessionId: 'S11', assertionId: 'U-01', status: 'FAIL' },
+];
+const failFirst = [passFirst[1], passFirst[0]];
+for (const seq of [passFirst, failFirst]) {
+  assert.deepEqual(countIndependentEvidence(seq), {
+    byAssertion: {},
+    preservedNonPass: { FAIL: 1, BLOCKED: 0, UNKNOWN: 0 },
+    rejected: 0,
+    conflicts: 1,
+    totalUniqueCounts: 0,
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Static documentation contract checks
