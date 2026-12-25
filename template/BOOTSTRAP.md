@@ -11,3 +11,6 @@
 
 ## branch-v1 初始化／升級閘門（優先）
 初始化與遷移必須先確認唯一協調寫者，停止舊版 Main 寫者；不能確認就不建立或更新 Main。依 MIGRATION.md 建立私人分支及 MR/回執/衝突目錄、設定 memory_protocol=branch-v1、merge_mode=SUBMIT_ONLY、sync_state=CLEAN；讀回驗證後才 INITIALIZED。保留原有資料 schema、正式 ID、權限；舊 journal 未完成先由受控寫者恢復。日常研究不走初始化路徑，不改 Main，只依 BRANCH 提交。MERGE Gate 是唯一日常 Main 更新入口。
+
+## 單一 AI 平台自主完備性（AG-035）
+安裝與初始化不以訂閱第二家 AI 廠牌、啟用多代理人協作或預先配置資源設定為前提。明確區分 Web／Connector 顯式入口與原生自動載入；Connector 等效工作線須核對精確 folder/file ID、預期狀態與逐檔讀回，不得以 Connector 遠端操作宣稱本機檔案系統或原生冷啟動證據。框架回復屬非破壞性操作，絕不回退既有研究資料、記憶、證據或成果檔。

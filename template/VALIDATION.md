@@ -199,3 +199,18 @@ Sandbox: `node tests/service_core_sandbox.cjs` (mock lock/storage only); not liv
 | E05 | v0.2.19 實際模板與候選比對 | 安裝路徑相同、非規則記憶未變；受控 patch preview 不自動切換 |
 | E06 | 合成私人 workspace 的實際規則升級/回復引擎 | 原 IDs、記憶及歷史保全；自訂規則阻擋 |
 測試 tests/installed_candidate_contract.cjs 使用 Git 內實際兩版模板內容及既有離線升級引擎，GD 介面為合成 fixture；不等於實機遷移。獨立驗收詳中央 docs/RESEARCH_ACCEPTANCE.md，只有實際工具證據才計實機通過。
+
+## v0.2.22 補充驗收面向（AG-035 / AG-036 / C 方向，待獨立實測）
+以下為前瞻驗證規範，實機狀態皆為 `NOT_RUN`；不變更原 141 一般 + 5 選配分母，不以合成測試替代獨立實測。
+| ID | 情境 | 預期 |
+|---|---|---|
+| U-01 | 單一 AI 平台完成安裝、更新、研究持久化與接續 | 不依賴第二家 AI 訂閱、協作或預設資源設定；HTTP 403/無工具標環境 `BLOCKED` |
+| U-02 | Web／Connector 顯式入口與原生冷啟動分離 | 各證所及；顯式入口 L5 不折抵必要原生冷啟動 L5，單平台不推論跨平台 |
+| U-03 | 四階段啟動順序（階段 0–3）與證據區分 | 缺外部入口/pin 不符先停、不 fallback；區分環境保護與自主遵循，不事後補救前置查核 |
+| U-04 | 短指令「繼續／繼續研究」對帳與批次續作 | 自動對帳快照/MR/重疊分支/批次 checkpoint；優先續接未完項，歸屬不明僅分析，達上限即停 |
+| U-05 | 跨會話批次累計上限保全 | 換會話/換平台/換工具不重設上限；必要用量 `UNKNOWN` fail closed (`BLOCKED`) |
+| U-06 | 離線／部分工具中斷與恢復對帳 | 僅推進安全本機/唯讀草稿並明確區隔待讀回；重連先經 Context Gate 對帳再寫入 |
+| U-07 | 取證先於批次與跨斷言單會話計次 | 最小可逆取證預檢通過才核定批次；同一獨立會話支持多斷言時每斷言最多計一次 |
+| U-08 | 證據生命週期與 EVCG 效益口徑 | `started`/`collected`/`stopped_early`/`adjudicated` 分離；必要決策與可避免重問分列，未實測成本標 `UNKNOWN` |
+| U-09 | 版本通道、metadata-only 切換與非破壞性回復 | 僅換來源/通道不混為 `NO_UPDATE_REQUIRED`；框架回復絕不回退研究資料、記憶或成果 |
+

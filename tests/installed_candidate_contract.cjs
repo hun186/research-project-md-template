@@ -11,12 +11,12 @@ function manifest(ref){
 }
 function exercise(base,oldVersion){
 const old=manifest(base),next=manifest(head);
-assert.equal(old.version,oldVersion);assert.equal(next.version,'0.2.21');
+assert.equal(old.version,oldVersion);assert.equal(next.version,'0.2.22');
 assert.deepEqual(old.entries.map(x=>x.path),next.entries.map(x=>x.path));
 const oldBy=new Map(old.entries.map(x=>[x.path,x.text])),newBy=new Map(next.entries.map(x=>[x.path,x.text]));
 const rule=p=>/^(?:[^/]+\.md|\.github\/copilot-instructions\.md)$/.test(p);
 for(const [p,t] of oldBy)if(!rule(p)){
- assert.equal(p==='context/project.md'?newBy.get(p).replace('- template_version: 0.2.21','- template_version: '+oldVersion):newBy.get(p),t,p);
+ assert.equal(p==='context/project.md'?newBy.get(p).replace('- template_version: 0.2.22','- template_version: '+oldVersion):newBy.get(p),t,p);
 }
 for(const p of ['CHATGPT.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md'])for(const token of ['START.md','AGENTS.md','Context Gate','SUBMIT_ONLY','純讀零寫入','SERVICE.md'])assert.ok(newBy.get(p).includes(token),p+':'+token);
 for(const token of ['RARM-LOG-1','RARM-RESOURCE-1','RARM-COLLAB-1']){assert.ok(newBy.get('AGENTS.md').includes(token));assert.ok(newBy.get('SERVICE.md').includes(token));}
@@ -45,7 +45,7 @@ const x=fixture(),before=x.scan(),a=x.assemble();assert.equal(a.status,'READY_FO
 const approval={format:'owner-rule-upgrade-approval-v1',approved:true,projectId:'P',upgradeId:'U',planDigest:p.digest};
 assert.equal(api.GuardedWorkspaceUpgrade(x.io,a,approval,'APPLY',engine.ExecuteRuleUpgrade).status,'APPLIED');
 const applied=x.scan();assert.deepEqual(applied.files.map(z=>z.id),before.files.map(z=>z.id));
-for(const b of before.files){const z=applied.files.find(v=>v.id===b.id);if(b.path==='context/project.md'){assert.ok(z.text.includes('- template_version: 0.2.21'));assert.ok(z.text.includes('- revision: 16'));}else if(rule(b.path))assert.equal(z.text,newBy.get(b.path));else if(!b.path.startsWith('maintenance/'))assert.equal(z.text,b.text,b.path);}
+for(const b of before.files){const z=applied.files.find(v=>v.id===b.id);if(b.path==='context/project.md'){assert.ok(z.text.includes('- template_version: 0.2.22'));assert.ok(z.text.includes('- revision: 16'));}else if(rule(b.path))assert.equal(z.text,newBy.get(b.path));else if(!b.path.startsWith('maintenance/'))assert.equal(z.text,b.text,b.path);}
 assert.equal(api.GuardedWorkspaceUpgrade(x.io,a,{...approval,format:'owner-rule-rollback-approval-v1'},'ROLLBACK',engine.ExecuteRuleUpgrade).status,'ROLLED_BACK');
 const after=x.scan();for(const b of before.files){const z=after.files.find(v=>v.id===b.id);if(b.path==='context/project.md'){assert.ok(z.text.includes('- template_version: '+oldVersion));assert.ok(z.text.includes('- revision: 17'));}else if(!b.path.startsWith('maintenance/'))assert.equal(z.text,b.text,b.path);}
 const y=fixture(true),bad=y.assemble();assert.equal(bad.status,'READY_FOR_PLAN');assert.equal(engine.RuleUpgradePlan(bad.input,digest).status,'BLOCKED');assert.equal(y.writes,0);
@@ -53,3 +53,4 @@ console.log(JSON.stringify({old:base,candidate:head,installedPaths:old.entries.l
 }
 exercise('384ea8275e244c8d34bcb3657549d614d5ad0586','0.2.19');
 exercise('e55cd10700f46a101b19a8a8499736fd62a51dc2','0.2.20');
+exercise('a45aee1e9b71e27fabb68d99604277dae940c2c8','0.2.21');

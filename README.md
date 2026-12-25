@@ -1,4 +1,4 @@
-# Research Project Markdown Template — v0.2.21（後續候選，未發布）
+# Research Project Markdown Template — v0.2.22（後續候選，未發布）
 
 跨 AI 代理人的通用研究、知識管理及專案記憶框架。GitHub 保存通用空白模板，Google Drive（GD）保存各實際專案的權威 Markdown 記憶。可用於任何研究標的，不限旅遊、採購、技術、政策或長期學習。
 
@@ -94,3 +94,7 @@ Locked fresh-input preflight and end-to-end sandbox: `node tests/integration_san
 
 ## v0.2.21 後續候選（RA-09/11）
 參考 AARM v1.1.4 的最少介入及事件驅動保存，只精簡一般研究接續與既有分支差異的決策，不啟用專項驗收工具、不改 schema 或新增必讀檔。原 v0.2.20 #13 與離線工具 #15 皆保留固定來源及歷史證據；正式安裝及升級仍依既有核准與驗收。適配紀錄見 docs/AARM_V1_ADAPTATION.md；實際代理人行為與 Google Drive 尚待適用獨立實測。
+
+## v0.2.22 升級候選（參考最新版 AARM v1.1.6）
+基準：[AARM v1.1.6](https://github.com/hun186/ai-project-md-template)（`43c804e`，整合 AG-035／AG-036）與 C 方向中央發布治理（`df867fa`），疊加於凍結的 v0.2.21（`a45aee1e9b71e27fabb68d99604277dae940c2c8`）。新增單一 AI 平台自主完備性、共用四階段啟動順序、Web／Connector 顯式入口與原生冷啟動分離、短指令「繼續／繼續研究」批次對帳與離線交接、跨會話累計資源 checkpoint、取證先於批次與跨斷言單會話計次、EVCG 效益口徑及版本通道紀律。保留全部 39 個安裝路徑、`schema_version: 1`、`SUBMIT_ONLY` 及 Level 3 停用狀態。詳見 [適配紀錄](docs/AARM_V1_ADAPTATION.md)、[中央發布治理（C 方向）](docs/CENTRAL_RELEASE_GOVERNANCE.md) 與 [獨立驗收矩陣](docs/RESEARCH_ACCEPTANCE.md)。
+

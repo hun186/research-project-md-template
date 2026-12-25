@@ -75,5 +75,6 @@ jobs:
           node tests/log_resource_contract.cjs
           node tests/research_collaboration_contract.cjs
           node tests/installed_candidate_contract.cjs
+          node tests/aarm_v116_upgrade_contract.cjs
       - name: Research acceptance inventory and evidence packet contract
         run: node tests/acceptance_packet_contract.cjs
